@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />
-    <PackageReference Include="IdentityWebApp.Api" Version="3.2.1" />
+    <PackageReference Include="IdentityWebApp.Api" Version="3.3.0" />
     <PackageReference Include="Infrastructure.Mapping.AutoMapper" Version="2.0.0" />
     <PackageReference Include="Infrastructure.Disposable" Version="1.0.1" />
   </ItemGroup>
