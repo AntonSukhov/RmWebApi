@@ -434,6 +434,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.2.0** | `netstandard2.0` | Updated dependencies to `Microsoft.Extensions.Http` 11.0.0 and `System.Text.Json` 11.0.0 (from 9.0.23). Target framework and public API (service interfaces, DTOs, `AddRmWebApi`) are unchanged. Consumers on .NET Framework may need binding redirects for the new dependency versions. |
 | **2.1.0** | `netstandard2.0` | Added `IWorkUnitService.GetByIdAsync(short, CancellationToken?)` — get a work unit by ID (`GET /api/work-unit/{workUnitId}`). |
 | **2.0.1** | `netstandard2.0` | Packaging fixes; public API unchanged. |
 | **2.0.0** | `netstandard2.0` | Retargeted from `net9.0` to .NET Standard 2.0 — usable from **.NET Framework 4.6.1+** (incl. 4.8). Added explicit `System.Text.Json` dependency (required by the generated client on .NET Standard). Public API (service interfaces, DTOs, `AddRmWebApi`) is unchanged. |
