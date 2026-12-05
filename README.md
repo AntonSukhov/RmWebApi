@@ -1,6 +1,6 @@
 # RM WebApi
 
-ASP.NET Core Web API application (.NET 9) for managing **work types** (WorkType), **work units** (WorkUnit) and **contract performers** (Performer).
+ASP.NET Core Web API application (.NET 10) for managing **work types** (WorkType), **work units** (WorkUnit) and **contract performers** (Performer).
 
 ---
 

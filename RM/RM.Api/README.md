@@ -218,8 +218,8 @@ Dependency versions required by the package:
 
 | Dependency | Version |
 |------------|---------|
-| `Microsoft.Extensions.Http` | 9.0.23 |
-| `System.Text.Json` | 9.0.23 |
+| `Microsoft.Extensions.Http` | 11.0.0 |
+| `System.Text.Json` | 11.0.0 |
 
 > 💡 `System.Text.Json` is referenced explicitly because .NET Standard 2.0 does not include it in the platform — it is required by the generated client for serialization.
 
@@ -270,7 +270,7 @@ The NSwag version is fixed in `RM/RM.Api/.config/dotnet-tools.json`:
   "isRoot": true,
   "tools": {
     "nswag.consolecore": {
-      "version": "14.7.1",
+      "version": "14.8.0",
       "commands": ["nswag"]
     }
   }

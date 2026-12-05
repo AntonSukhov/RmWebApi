@@ -2,7 +2,7 @@
 
 ## Обзор проекта
 
-**RM** — это ASP.NET Core Web API-приложение (.NET 9) для управления **видами работ** (WorkType), **единицами работ** (WorkUnit) и **исполнителями договоров** (Performer). Приложение реализует CRUD-операции с сущностями и предоставляет REST API с пагинацией и валидацией.
+**RM** — это ASP.NET Core Web API-приложение (.NET 10) для управления **видами работ** (WorkType), **единицами работ** (WorkUnit) и **исполнителями договоров** (Performer). Приложение реализует CRUD-операции с сущностями и предоставляет REST API с пагинацией и валидацией.
 
 Проект построен по слоистой архитектуре (Clean Architecture) с чётким разделением на уровни:
 - **API-слой** (WebApi + Api)
@@ -49,7 +49,7 @@
 ```
 RM/
 ├── RM.sln                          # Решение (10 проектов)
-├── RM.WebApi/                      # Главный веб-проект (ASP.NET Core 9)
+├── RM.WebApi/                      # Главный веб-проект (ASP.NET Core 10)
 │   ├── Controllers/                # REST-контроллеры (WorkType, WorkUnit, Performer)
 │   ├── Extensions/                 # Регистрация сервисов (DI)
 │   ├── Filters/                    # Document-фильтры Swagger (EnumNamesDocumentFilter)
@@ -109,29 +109,47 @@ RM/
 ## Технологии и зависимости
 
 ### Фреймворк
-- **.NET 9** (net9.0)
+- **.NET 10** (net10.0)
 - **ASP.NET Core** (Web API + Razor Pages)
 - **RM.Api** — **netstandard2.0** (для потребления из .NET Framework 4.6.1+, включая 4.8)
 
 ### ORM / Данные
-- **Entity Framework Core 9.0.23**
-- **Microsoft.EntityFrameworkCore.SqlServer 9.0.23** (MS SQL)
-- **Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4** (PostgreSQL)
+- **Entity Framework Core 10.0.15**
+- **Microsoft.EntityFrameworkCore.SqlServer 10.0.15** (MS SQL)
+- **Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4** (PostgreSQL)
 
 ### Маппинг
 - **AutoMapper 17.0.0**
 - Собственные интерфейсы мапперов (`IMapper<TFrom, TTo>`)
 
 ### Валидация
-- **FluentValidation.AspNetCore 11.3.1**
+- **FluentValidation 12.2.0**
+
+  Используется основной пакет, а не `FluentValidation.AspNetCore` (11.3.1 —
+  последняя версия того, развития нет). MVC-обвязка из AspNetCore-пакета в проекте
+  не применялась: валидаторы регистрируются вручную через `AddSingleton` в
+  `ServiceCollectionExtensions.RegisterValidators`, а ошибки пробрасываются
+  собственными исключениями `RM.BLL.Exceptions.ValidationException` /
+  `ValidationAggregationException` в `ErrorHandlingMiddleware`.
 
 ### Документация API
-- **Swashbuckle.AspNetCore 10.1.7** (+ Swashbuckle.AspNetCore.Annotations)
+- **Swashbuckle.AspNetCore 11.0.1** (+ Swashbuckle.AspNetCore.Annotations)
+
+  Версия 11.0.1 (а не 10.3.1) выбрана потому, что она поддерживает net10.0 и зависит
+  от `Microsoft.OpenApi` 3.11.0, в которой CVE-2026-49451 (stack overflow на
+  циклических `$ref`) уже исправлена. Версии 10.x требовали `Microsoft.OpenApi` 2.7.5
+  (исправлена в 2.7.5), но 11.x — свежее и не требует обходных путей.
+
+  **Важно (Swashbuckle 11 / Microsoft.OpenApi 3.x):** обычные schema-фильтры
+  (`ISchemaFilter`) для enum-типов **не вызываются** — используется document-фильтр
+  `EnumNamesDocumentFilter`, который находит схемы с enum-значениями в
+  `components.schemas`, сопоставляет их с CLR-перечислениями по имени схемы
+  и добавляет `x-enumNames` (например, `["Male", "Female"]`).
 
 ### Тестирование
 - **xUnit 2.9.3**
 - **Moq 4.21.0**
-- **xunit.runner.visualstudio 4.0.1**
+- **xunit.runner.visualstudio 4.0.2**
 - **coverlet.collector 10.1.1**
 - **Microsoft.NET.Test.Sdk 18.12.0**
 
