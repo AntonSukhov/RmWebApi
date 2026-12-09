@@ -27,6 +27,13 @@ public interface IPerformerRepository: IDisposable, IAsyncDisposable
     Task<PerformerEntity?> GetByIdAsync(Guid performerId);
 
     /// <summary>
+    /// Создаёт исполнителя договоров.
+    /// </summary>
+    /// <param name="performer">Исполнитель договоров.</param>
+    /// <returns/>
+    Task CreateAsync(PerformerEntity performer);
+
+    /// <summary>
     /// Удаляет исполнителя договоров по ИД.
     /// </summary>
     /// <param name="performerId">ИД исполнителя договоров.</param>

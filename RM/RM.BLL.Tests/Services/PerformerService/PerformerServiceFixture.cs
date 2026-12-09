@@ -50,6 +50,7 @@ public class PerformerServiceFixture
         {
             cfg.AddProfile<PageOptionsMappingProfile>();
             cfg.AddProfile<PerformerMappingProfile>();
+            cfg.AddProfile<PerformerCreationMappingProfile>();
         },
         NullLoggerFactory.Instance);
 
@@ -58,17 +59,20 @@ public class PerformerServiceFixture
         var mapper = config.CreateMapper();
         var pageOptionsMapper = new Mapper<PageOptionsModel, Infrastructure.Shared.Models.PageOptionsModel>(mapper);
         var performerMapper = new Mapper<PerformerEntity, PerformerModel>(mapper);
+        var performerCreationMapper = new Mapper<PerformerCreationModel, PerformerEntity>(mapper);
 
         var pageOptionsBllMappers = new PageOptionsBllMappers(pageOptionsMapper);
-        var performerBllMappers = new PerformerBllMappers(performerMapper);
+        var performerBllMappers = new PerformerBllMappers(performerMapper, performerCreationMapper);
 
         PerformerRepositoryMock = new Mock<IPerformerRepository>();
         PerformerModelEqualityComparer = new PerformerModelEqualityComparer();
 
         var pageOptionsValidator = new PageOptionsValidator();
+        var performerCreationModelValidator = new PerformerCreationModelValidator();
 
         PerformerService = new BLL.Services.PerformerService(PerformerRepositoryMock.Object,
             pageOptionsValidator,
+            performerCreationModelValidator,
             pageOptionsBllMappers,
             performerBllMappers);
     }

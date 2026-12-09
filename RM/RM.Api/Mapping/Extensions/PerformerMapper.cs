@@ -1,4 +1,5 @@
 using System;
+using RM.Api.DTOs.Requests;
 using RM.Api.DTOs.Responses;
 using RM.Api.Enums;
 
@@ -6,6 +7,38 @@ namespace RM.Api.Mapping.Extensions
 {
     internal static class PerformerMapper
     {
+        /// <summary>
+        /// Преобразует <see cref="PerformerCreationRequest"/> в 
+        /// <see cref="GeneratedApiClients.PerformerCreationRequest"/>.
+        /// </summary>
+        /// <param name="request">Запрос на создание исполнителя договоров.</param>
+        /// <returns>Запрос на создание исполнителя договоров для внешнего API.</returns>
+        public static GeneratedApiClients.PerformerCreationRequest ToPerformerCreationRequest(
+            this PerformerCreationRequest request)
+        {
+            if (request is null)
+                throw new ArgumentNullException(nameof(request));
+
+            return new GeneratedApiClients.PerformerCreationRequest
+            {
+                Creator = request.Creator ?? string.Empty,
+                Snils = request.Snils ?? string.Empty,
+                Inn = request.Inn,
+                Surname = request.Surname ?? string.Empty,
+                Name = request.Name ?? string.Empty,
+                Patronymic = request.Patronymic ?? string.Empty,
+                Gender = (GeneratedApiClients.GenderEnum)(int)request.Gender,
+                PassportNumber = request.PassportNumber ?? string.Empty,
+                PassportSeries = request.PassportSeries ?? string.Empty,
+                PassportIssuePlace = request.PassportIssuePlace ?? string.Empty,
+                PassportIssueDate = request.PassportIssueDate,
+                PassportDepartmentCode = request.PassportDepartmentCode ?? string.Empty,
+                PassportBirthPlace = request.PassportBirthPlace ?? string.Empty,
+                PassportBirthDate = request.PassportBirthDate,
+                PassportRegistrationPlace = request.PassportRegistrationPlace ?? string.Empty
+            };
+        }
+
         /// <summary>
         /// Преобразует <see cref="GeneratedApiClients.PerformerResponse"/> в <see cref="PerformerResponse"/>.
         /// </summary>

@@ -130,6 +130,60 @@
         }
       }
     },
+    "/api/performer": {
+      "post": {
+        "tags": [
+          "Performers"
+        ],
+        "summary": "Создаёт исполнителя договоров.",
+        "operationId": "CreatePerformerAsync",
+        "requestBody": {
+          "description": "Запрос на создание исполнителя договоров.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerCreationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerCreationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerCreationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/work-type/all": {
       "get": {
         "tags": [
@@ -477,6 +531,71 @@
             "nullable": true
           },
           "editor": {
+            "type": "string",
+            "nullable": true
+          },
+          "snils": {
+            "type": "string",
+            "nullable": true
+          },
+          "inn": {
+            "type": "string",
+            "nullable": true
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "patronymic": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/GenderEnum"
+          },
+          "passportNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportSeries": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportIssuePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportIssueDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "passportDepartmentCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportBirthPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportBirthDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "passportRegistrationPlace": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PerformerCreationRequest": {
+        "type": "object",
+        "properties": {
+          "creator": {
             "type": "string",
             "nullable": true
           },

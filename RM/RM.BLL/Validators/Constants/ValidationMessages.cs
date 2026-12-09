@@ -27,5 +27,21 @@ public class ValidationMessages
     public const string LengthRange =
         "Значение поля '{PropertyName}' должно содержать от {MinLength} до {MaxLength} символов. " +
         "Введено: {TotalLength} символов.";
+
+    /// <summary>
+    /// Сообщение для проверки, что значение относится к допустимым значениям перечисления.
+    /// </summary>
+    public const string InvalidValue = "Значение поля '{PropertyName}' недопустимо.";
+
+    /// <summary>
+    /// Сообщение для проверки, что дата не находится в будущем.
+    /// </summary>
+    public const string DateInFuture = "Значение поля '{PropertyName}' не может быть в будущем.";
+
+    /// <summary>
+    /// Сообщение для проверки, что дата выдачи паспорта позже даты рождения.
+    /// </summary>
+    public const string DateBeforeBirthDate =
+        "Значение поля '{PropertyName}' должно быть не раньше даты рождения.";
 }
 

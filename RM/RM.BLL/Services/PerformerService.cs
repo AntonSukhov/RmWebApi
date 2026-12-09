@@ -19,6 +19,7 @@ namespace RM.BLL.Services
     {
         private readonly IPerformerRepository _performerRepository;
         private readonly IPageOptionsValidator _pageOptionsValidator;
+        private readonly IPerformerCreationModelValidator _performerCreationModelValidator;
         private readonly IPageOptionsBllMappers _pageOptionsBllMappers;
         private readonly IPerformerBllMappers _performerBllMappers;
 
@@ -27,20 +28,24 @@ namespace RM.BLL.Services
         /// </summary>
         /// <param name="performerRepository">Репозиторий исполнителей договоров.</param>
         /// <param name="pageOptionsValidator">Валидатор настроек страницы.</param>
+        /// <param name="performerCreationModelValidator">Валидатор модели создания исполнителя договоров.</param>
         /// <param name="pageOptionsBllMappers">Контейнер мапперов для работы с настройками страницы.</param>
         /// <param name="performerBllMappers">Контейнер мапперов для работы с исполнителями договоров.</param>
         public PerformerService(IPerformerRepository performerRepository, 
             IPageOptionsValidator pageOptionsValidator,
+            IPerformerCreationModelValidator performerCreationModelValidator,
             IPageOptionsBllMappers pageOptionsBllMappers,
             IPerformerBllMappers performerBllMappers)
         {
             ArgumentNullException.ThrowIfNull(performerRepository, nameof(performerRepository));
             ArgumentNullException.ThrowIfNull(pageOptionsValidator, nameof(pageOptionsValidator));
+            ArgumentNullException.ThrowIfNull(performerCreationModelValidator, nameof(performerCreationModelValidator));
             ArgumentNullException.ThrowIfNull(pageOptionsBllMappers, nameof(pageOptionsBllMappers));
             ArgumentNullException.ThrowIfNull(performerBllMappers, nameof(performerBllMappers));
 
             _performerRepository = performerRepository;
             _pageOptionsValidator = pageOptionsValidator;
+            _performerCreationModelValidator = performerCreationModelValidator;
             _pageOptionsBllMappers = pageOptionsBllMappers;
             _performerBllMappers = performerBllMappers;
         }
@@ -76,6 +81,24 @@ namespace RM.BLL.Services
                 _performerBllMappers.ToPerformerModel.Map(performerEntity) : null;
 
             return result;
+        }
+
+        /// <inheritdoc/>
+        public async Task<Guid> CreateAsync(PerformerCreationModel performerCreationModel)
+        {
+            ArgumentNullException.ThrowIfNull(performerCreationModel);
+
+            await _performerCreationModelValidator.ValidateAndThrowAsync(performerCreationModel);
+
+            var performer = _performerBllMappers.ToPerformerEntity.Map(performerCreationModel);
+
+            performer.Id = Guid.NewGuid();
+            performer.EntityId = performer.Id;
+            performer.CreateDate = DateTime.UtcNow;
+
+            await _performerRepository.CreateAsync(performer);
+
+            return performer.Id;
         }
 
         /// <inheritdoc/>

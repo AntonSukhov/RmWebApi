@@ -80,6 +80,22 @@ public class PerformerController : ControllerBase
     }
 
     /// <summary>
+    /// Создаёт исполнителя договоров.
+    /// </summary>
+    /// <param name="performerCreationRequest">Запрос на создание исполнителя договоров.</param>
+    /// <returns>ИД созданного исполнителя договоров.</returns>
+    [HttpPost]
+    [SwaggerOperation(OperationId = "CreatePerformerAsync")]
+    public async Task<Guid> CreateAsync(PerformerCreationRequest performerCreationRequest)
+    {
+        var performerCreationModel = _performerApiMappers.ToPerformerCreationModel.Map(performerCreationRequest);
+
+        var result = await _performerService.CreateAsync(performerCreationModel);
+
+        return result;
+    }
+
+    /// <summary>
     /// Удаляет исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>

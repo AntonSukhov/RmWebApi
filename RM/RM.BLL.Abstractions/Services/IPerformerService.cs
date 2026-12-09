@@ -26,6 +26,13 @@ namespace RM.BLL.Abstractions.Services
         Task<PerformerModel?> GetByIdAsync(Guid performerId);
 
         /// <summary>
+        /// Создаёт исполнителя договоров.
+        /// </summary>
+        /// <param name="performerCreationModel">Модель создания исполнителя договоров.</param>
+        /// <returns>Идентификатор созданного исполнителя договоров.</returns>
+        Task<Guid> CreateAsync(PerformerCreationModel performerCreationModel);
+
+        /// <summary>
         /// Удаляет исполнителя договоров по ИД.
         /// </summary>
         /// <param name="performerId">ИД исполнителя договоров.</param>

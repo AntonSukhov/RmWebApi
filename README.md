@@ -139,7 +139,7 @@ flowchart TD
 
 ## UML Class Diagram of the Performer Domain
 
-End-to-end data path through the layers: `PerformerEntity` → `PerformerModel` → `PerformerResponse`. Each class lives in its own layer and does not depend on its neighbors directly — AutoMapper connects them.
+End-to-end data path through the layers: `PerformerEntity` → `PerformerModel` → `PerformerResponse`. Each class lives in its own layer and does not depend on its neighbors directly — AutoMapper connects them. Creation goes in the opposite direction: `PerformerCreationRequest` → `PerformerCreationModel` → `PerformerEntity`, and the service returns the new performer's `Guid`.
 
 ```mermaid
 classDiagram
@@ -150,6 +150,7 @@ classDiagram
         <<RM.DAL.Abstractions>>
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
+        +CreateAsync(performer)
         +DeleteAsync(performerId) int
     }
     class PerformerRepository {
@@ -157,6 +158,7 @@ classDiagram
         -dbContext : ContractGpdDbContextBase
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
+        +CreateAsync(performer)
         +DeleteAsync(performerId) int
     }
     class PerformerEntity {
@@ -181,6 +183,7 @@ classDiagram
         <<RM.BLL.Abstractions>>
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
+        +CreateAsync(performerCreationModel) Guid
         +DeleteAsync(performerId)
     }
     class PerformerService {
@@ -189,6 +192,7 @@ classDiagram
         -pageOptionsValidator : IPageOptionsValidator
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
+        +CreateAsync(performerCreationModel) Guid
         +DeleteAsync(performerId)
     }
     class PerformerModel {
@@ -207,6 +211,7 @@ classDiagram
         -performerApiMappers : IPerformerApiMappers
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
+        +CreateAsync(performerCreationRequest) Guid
         +DeleteAsync(performerId)
     }
     class PerformerResponse {
@@ -219,6 +224,29 @@ classDiagram
         +... passport data
     }
 
+    class PerformerCreationRequest {
+        <<RM.Api>>
+        +string Creator
+        +string Snils
+        +string? Inn
+        +string Surname
+        +string Name
+        +string Patronymic
+        +GenderEnum Gender
+        +... passport data
+    }
+    class PerformerCreationModel {
+        <<RM.BLL.Abstractions>>
+        +string Creator
+        +string Snils
+        +string? Inn
+        +string Surname
+        +string Name
+        +string Patronymic
+        +GenderEnum Gender
+        +... passport data
+    }
+
     IPerformerRepository <|.. PerformerRepository : implements
     IPerformerService <|.. PerformerService : implements
     PerformerRepository --> PerformerEntity : returns
@@ -226,6 +254,9 @@ classDiagram
     PerformerService --> PerformerModel : returns
     PerformerApiController --> IPerformerService : depends on
     PerformerApiController --> PerformerResponse : returns
+    PerformerApiController --> PerformerCreationRequest : accepts
+    PerformerCreationRequest --> PerformerCreationModel : maps to
+    PerformerCreationModel --> PerformerEntity : maps to
 
     style IPerformerRepository fill:#70ad47,color:#fff
     style IPerformerService fill:#70ad47,color:#fff
@@ -328,9 +359,12 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 |---|---|---|
 | `GET` | `/api/performer/all` | Get all contract performers (paginated) |
 | `GET` | `/api/performer/{performerId:guid}` | Get a contract performer by ID |
+| `POST` | `/api/performer` | Create a contract performer; returns the new performer's `Guid` |
 | `DELETE` | `/api/performer/{performerId:guid}` | Delete a contract performer |
 
-> ⚠️ Performer creation and update (`POST`/`PUT`) are not implemented yet.
+> ⚠️ Performer update (`PUT`) is not implemented yet.
+
+> 💡 The `POST` payload is validated by `PerformerCreationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
 
 ---
 

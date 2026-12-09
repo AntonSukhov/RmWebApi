@@ -9,6 +9,7 @@ using RM.Api.GeneratedApiClients;
 using RM.Api.Mapping.Extensions;
 using RM.Api.Constants;
 using PerformerResponse = RM.Api.DTOs.Responses.PerformerResponse;
+using PerformerCreationRequest = RM.Api.DTOs.Requests.PerformerCreationRequest;
 
 namespace RM.Api.Services
 {
@@ -56,6 +57,20 @@ namespace RM.Api.Services
             var performer = await _rmWebApiClient.GetPerformerAsync(performerId, cancellationTokenLocal);
 
             return performer?.ToPerformerResponse();
+        }
+
+        /// <inheritdoc/>
+        public async Task<Guid> CreateAsync(
+            PerformerCreationRequest performerCreationRequest,
+            CancellationToken? cancellationToken = null)
+        {
+            if (performerCreationRequest is null)
+                throw new ArgumentNullException(nameof(performerCreationRequest));
+
+            var cancellationTokenLocal = cancellationToken ?? CancellationToken.None;
+            var request = performerCreationRequest.ToPerformerCreationRequest();
+
+            return await _rmWebApiClient.CreatePerformerAsync(request, cancellationTokenLocal);
         }
 
         /// <inheritdoc/>

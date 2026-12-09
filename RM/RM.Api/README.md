@@ -82,6 +82,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using RM.Api.DTOs.Requests;
+using RM.Api.Enums;
 using RM.Api.Services;
 
 // 1. Create service collection and register the named HttpClient used by the services.
@@ -93,7 +94,7 @@ services.AddHttpClient("RmWebApi", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// 2. Register the services (AddRmWebApi covers WorkType and WorkUnit; Performer is registered explicitly).
+// 2. Register the services (AddRmWebApi covers WorkType, WorkUnit and Performer).
 services.AddScoped<IWorkTypeService, WorkTypeService>();
 services.AddScoped<IWorkUnitService, WorkUnitService>();
 services.AddScoped<IPerformerService, PerformerService>();
@@ -150,6 +151,28 @@ try
     await performerService.DeleteAsync(performerId);
     Console.WriteLine($"Deleted performer with ID: {performerId}");
 
+    // Create a performer (returns the ID of the created performer)
+    var createdPerformerId = await performerService.CreateAsync(new PerformerCreationRequest
+    {
+        Creator = "admin",
+        Snils = "112-233-445 95",
+        Inn = "123456789012",
+        Surname = "Ivanov",
+        Name = "Ivan",
+        Patronymic = "Ivanovich",
+        Gender = GenderEnum.Male,
+        PassportNumber = "123456",
+        PassportSeries = "12 34",
+        PassportIssuePlace = "ОУФМС России",
+        PassportIssueDate = new DateTime(2010, 5, 10),
+        PassportDepartmentCode = "123456",
+        PassportBirthPlace = "г. Москва",
+        PassportBirthDate = new DateTime(1990, 3, 15),
+        PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
+    });
+
+    Console.WriteLine($"Created performer with ID: {createdPerformerId}");
+
     // Create work type
     var workTypeId = await workTypeService.CreateAsync(new WorkTypeCreationRequest
     {
@@ -173,20 +196,17 @@ catch (Exception ex)
 
 [](#example-for-web-applications-aspnet-core)
 
-`AddRmWebApi` registers the named `HttpClient`, `IWorkTypeService` and `IWorkUnitService`. The base address and `IPerformerService` must be configured explicitly:
+`AddRmWebApi` registers the named `HttpClient` and all three services: `IWorkTypeService`, `IWorkUnitService` and `IPerformerService`. Only the base address must be configured explicitly:
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// Registers HttpClient "RmWebApi" + IWorkTypeService + IWorkUnitService (Scoped by default).
+// Registers HttpClient "RmWebApi" + IWorkTypeService + IWorkUnitService + IPerformerService (Scoped by default).
 builder.Services.AddRmWebApi();
 
 // Base address is not set by the library — configure the named client.
 builder.Services.AddHttpClient("RmWebApi")
     .ConfigureHttpClient(client => client.BaseAddress = new Uri("https://localhost:7121/"));
-
-// Performer services are not registered by AddRmWebApi — add them explicitly.
-builder.Services.AddScoped<IPerformerService, PerformerService>();
 ```
 
 Service lifetime can be changed:
@@ -344,13 +364,17 @@ The main types provided by this library are:
       <td>Gets a work unit by ID</td>
     </tr>
     <tr>
-      <td rowspan="3"><code>PerformerService</code></td>
+      <td rowspan="4"><code>PerformerService</code></td>
       <td><code>GetAllAsync</code></td>
       <td>Gets all contract performers with pagination</td>
     </tr>
     <tr>
       <td><code>GetByIdAsync</code></td>
       <td>Gets a contract performer by ID</td>
+    </tr>
+    <tr>
+      <td><code>CreateAsync</code></td>
+      <td>Creates a contract performer; returns the ID (<code>Guid</code>) of the created performer</td>
     </tr>
     <tr>
       <td><code>DeleteAsync</code></td>
@@ -361,7 +385,7 @@ The main types provided by this library are:
 
 > 💡 **Note:** All methods accept an optional `CancellationToken?` parameter. For detailed signatures and XML documentation, see the corresponding interfaces (`IWorkTypeService`, `IWorkUnitService`, `IPerformerService`) in your IDE.
 
-> ⚠️ **DI registration:** `AddRmWebApi()` registers `IWorkTypeService` and `IWorkUnitService` only. `IPerformerService` has to be registered explicitly — see [ASP.NET Core example](#example-for-web-applications-aspnet-core).
+> ⚠️ **DI registration:** `AddRmWebApi()` registers `IWorkTypeService`, `IWorkUnitService` and `IPerformerService`. It does **not** set the `HttpClient` base address — see [ASP.NET Core example](#example-for-web-applications-aspnet-core).
 
 ### 📥 Requests
 
@@ -369,6 +393,7 @@ The main types provided by this library are:
 |------|-------------|
 | `RM.Api.DTOs.Requests.WorkTypeCreationRequest` | DTO for creating a work type |
 | `RM.Api.DTOs.Requests.WorkTypeUpdationRequest` | DTO for updating a work type |
+| `RM.Api.DTOs.Requests.PerformerCreationRequest` | DTO for creating a contract performer |
 | `RM.Api.DTOs.Requests.PageOptionsRequest` | DTO for pagination options |
 
 ### 📤 Responses
@@ -434,11 +459,14 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.3.0** | `netstandard2.0` | Added `IPerformerService.CreateAsync(PerformerCreationRequest, CancellationToken?)` — creates a contract performer (`POST /api/performer`) and returns its `Guid`. `AddRmWebApi()` now also registers `IPerformerService`. No breaking changes. |
 | **2.2.0** | `netstandard2.0` | Updated dependencies to `Microsoft.Extensions.Http` 11.0.0 and `System.Text.Json` 11.0.0 (from 9.0.23). Target framework and public API (service interfaces, DTOs, `AddRmWebApi`) are unchanged. Consumers on .NET Framework may need binding redirects for the new dependency versions. |
 | **2.1.0** | `netstandard2.0` | Added `IWorkUnitService.GetByIdAsync(short, CancellationToken?)` — get a work unit by ID (`GET /api/work-unit/{workUnitId}`). |
 | **2.0.1** | `netstandard2.0` | Packaging fixes; public API unchanged. |
 | **2.0.0** | `netstandard2.0` | Retargeted from `net9.0` to .NET Standard 2.0 — usable from **.NET Framework 4.6.1+** (incl. 4.8). Added explicit `System.Text.Json` dependency (required by the generated client on .NET Standard). Public API (service interfaces, DTOs, `AddRmWebApi`) is unchanged. |
 | 1.0.0 | `net9.0` | First packaged release. |
+
+> 💡 `PerformerService.CreateAsync` throws `ApiException` on a failed request; server-side validation errors surface as **HTTP 422** with a `ValidationProblemDetails` body (the generated client does not deserialize it into a typed exception).
 
 ---
 

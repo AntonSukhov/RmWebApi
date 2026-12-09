@@ -19,5 +19,13 @@ namespace RM.BLL.Mapping.MapperSets
         /// Маппер для преобразования <see cref="PerformerEntity"/> в <see cref="PerformerModel"/>.
         /// </value>
         public IMapper<PerformerEntity, PerformerModel> ToPerformerModel { get; }
+
+        /// <summary>
+        /// Получает маппер для преобразования <see cref="PerformerCreationModel"/> в <see cref="PerformerEntity"/>.
+        /// </summary>
+        /// <value>
+        /// Маппер для преобразования <see cref="PerformerCreationModel"/> в <see cref="PerformerEntity"/>.
+        /// </value>
+        public IMapper<PerformerCreationModel, PerformerEntity> ToPerformerEntity { get; }
     }
 }

@@ -110,6 +110,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPageOptionsValidator, PageOptionsValidator>();
         services.AddSingleton<IWorkTypeNameValidator, WorkTypeNameValidator>();
         services.AddSingleton<IWorkTypeUpdationModelValidator, WorkTypeUpdationModelValidator>();
+        services.AddSingleton<IPerformerCreationModelValidator, PerformerCreationModelValidator>();
         services.AddSingleton<WorkTypeNamePropertyValidator>();
 
         return services;
@@ -125,9 +126,11 @@ public static class ServiceCollectionExtensions
         services.AddAutoMapper(config => {}, 
             typeof(Mapping.Profiles.WorkUnitMappingProfile), 
             typeof(Mapping.Profiles.PerformerMappingProfile), 
+            typeof(Mapping.Profiles.PerformerCreationMappingProfile), 
             typeof(WorkUnitMappingProfile), 
             typeof(WorkTypeShortMappingProfile),
-            typeof(PerformerMappingProfile));
+            typeof(PerformerMappingProfile),
+            typeof(PerformerCreationMappingProfile));
 
         return services;
     }

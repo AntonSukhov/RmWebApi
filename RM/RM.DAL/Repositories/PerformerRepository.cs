@@ -46,6 +46,12 @@ namespace RM.DAL.Repositories
         }
 
         /// <inheritdoc/>
+        public async Task CreateAsync(PerformerEntity performer)
+        {
+            await _dbContext.AddEntityAsync(performer);
+        }
+
+        /// <inheritdoc/>
         public async Task<int> DeleteAsync(Guid performerId)
         {
             return await _dbContext.Performers.Where(p => p.Id == performerId)

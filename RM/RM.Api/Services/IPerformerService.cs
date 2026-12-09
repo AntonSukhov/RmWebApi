@@ -33,6 +33,16 @@ namespace RM.Api.Services
             CancellationToken? cancellationToken = null);
 
         /// <summary>
+        /// Создаёт исполнителя договоров.
+        /// </summary>
+        /// <param name="performerCreationRequest">Запрос на создание исполнителя договоров.</param>
+        /// <param name="cancellationToken">Токен отмены.</param>
+        /// <returns>ИД созданного исполнителя договоров.</returns>
+        Task<Guid> CreateAsync(
+            PerformerCreationRequest performerCreationRequest,
+            CancellationToken? cancellationToken = null);
+
+        /// <summary>
         /// Удаляет исполнителя договоров.
         /// </summary>
         /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>

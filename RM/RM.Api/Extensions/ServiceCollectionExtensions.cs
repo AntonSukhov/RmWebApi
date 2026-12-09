@@ -41,6 +41,14 @@ public static class ServiceCollectionExtensions
 
         services.Add(serviceDescriptor);
 
+        serviceDescriptor = new ServiceDescriptor(
+            typeof(IPerformerService),
+            typeof(PerformerService),
+            serviceLifetime
+        );
+
+        services.Add(serviceDescriptor);
+
         return services;
     }
 }
