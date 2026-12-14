@@ -94,7 +94,7 @@ namespace RM.BLL.Services
 
             performer.Id = Guid.NewGuid();
             performer.EntityId = performer.Id;
-            performer.CreateDate = DateTime.UtcNow;
+            performer.CreateDate = DateTimeOffset.UtcNow;
 
             await _performerRepository.CreateAsync(performer);
 

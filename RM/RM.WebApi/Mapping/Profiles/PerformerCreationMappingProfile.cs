@@ -1,3 +1,4 @@
+using System;
 using AutoMapper;
 using RM.Api.DTOs.Requests;
 using RM.BLL.Abstractions.Models;
@@ -16,8 +17,12 @@ public class PerformerCreationMappingProfile: Profile
     /// <summary>
     /// Инициализирует экземпляр <see cref="PerformerCreationMappingProfile"/>.
     /// </summary>
-    public PerformerCreationMappingProfile()
-    {
-        CreateMap<PerformerCreationRequest, PerformerCreationModel>();
-    }
+        public PerformerCreationMappingProfile()
+        {
+            CreateMap<PerformerCreationRequest, PerformerCreationModel>()
+                .ForMember(dst => dst.PassportIssueDate,
+                           expr => expr.MapFrom(src => DateOnly.FromDateTime(src.PassportIssueDate)))
+                .ForMember(dst => dst.PassportBirthDate,
+                           expr => expr.MapFrom(src => DateOnly.FromDateTime(src.PassportBirthDate)));
+        }
 }

@@ -38,6 +38,11 @@
     *   Порт: `8000` (SSE)
     *   Назначение: Обеспечивает доступ AI-агентов (Koda/Cursor) к базе данных.
     *   Подключение к БД: через сеть `subd-net` (хост `postgresql-container`).
+4.  **MCP-сервер (MS SQL)**
+    *   Имя контейнера: `mcp-mssql`
+    *   Тип: stdio (`docker exec -i mcp-mssql dotnet Core.Infrastructure.McpServer.dll`)
+    *   Назначение: доступ AI-агентов к MS SQL (`DbContracts`).
+    *   Инструменты: `execute_query`, `list_tables`, `get_table_schema`, хранимые процедуры.
 
 ### Взаимодействие
 Для подключения к БД из других сервисов (включая MCP-сервер) используйте имя хоста `postgresql-container`.
@@ -506,7 +511,7 @@ document-фильтр.
 
 ### Публикация NuGet-пакетов
 
-Клиентская библиотека **RM.Api** (v2.3.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
+Клиентская библиотека **RM.Api** (v2.3.1) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
 
 | Пакет | ID | Зависимости в nuspec |
 |-------|----|----------------------|
@@ -570,8 +575,8 @@ API пакета** — внешние потребители использую�
 ### Performer (Исполнитель договора)
 - `Id` (Guid) — идентификатор
 - `EntityId` (Guid) — идентификатор истории
-- `CreateDate` (DateTime) — дата создания
-- `EditDate` (DateTime?) — дата редактирования
+- `CreateDate` (DateTimeOffset) — дата создания (хранится как `timestamptz` в PostgreSQL / `datetimeoffset` в MS SQL)
+- `EditDate` (DateTimeOffset?) — дата редактирования
 - `Creator` (string) — создатель
 - `Editor` (string?) — редактор
 - `Snils` (string) — СНИЛС
@@ -583,11 +588,18 @@ API пакета** — внешние потребители использую�
 - `PassportNumber` (string) — номер паспорта
 - `PassportSeries` (string) — серия паспорта
 - `PassportIssuePlace` (string) — место выдачи паспорта
-- `PassportIssueDate` (DateTime) — дата выдачи паспорта
+- `PassportIssueDate` (DateOnly) — дата выдачи паспорта (календарная дата, тип `date` в БД)
 - `PassportDepartmentCode` (string) — код подразделения
 - `PassportBirthPlace` (string) — место рождения
-- `PassportBirthDate` (DateTime) — дата рождения
+- `PassportBirthDate` (DateOnly) — дата рождения (календарная дата, тип `date` в БД)
 - `PassportRegistrationPlace` (string) — место регистрации
+
+> **Важно про типы дат:** внутри сервера (DAL/BLL) паспортные даты — `DateOnly`,
+> а моменты создания/редактирования — `DateTimeOffset`. Наружу (DTO `RM.Api`,
+> netstandard2.0) контракт остаётся прежним: `DateTime` для всех дат и
+> `DateTimeOffset` в сгенерированном клиенте. Конвертация `DateOnly` ↔ `DateTime`
+> выполняется в AutoMapper-профилях `RM.WebApi/Mapping/Profiles`.
+> `DateOnly` недоступен в netstandard2.0, поэтому в `RM.Api` он не используется.
 
 ### CRUD операции
 #### WorkType (`api/work-type`)
@@ -608,7 +620,7 @@ API пакета** — внешние потребители использую�
 - `DELETE /api/performer/{performerId:guid}` — удалить
 
 > При создании BLL-сервис сам заполняет `Id` (новый `Guid`), `EntityId` (равен `Id`)
-> и `CreateDate` (`DateTime.UtcNow`). Обновление исполнителей (`PUT`) пока не реализовано.
+> и `CreateDate` (`DateTimeOffset.UtcNow`). Обновление исполнителей (`PUT`) пока не реализовано.
 > Входные данные проверяются `PerformerCreationModelValidator` (см. раздел «Валидация»);
 > ошибки возвращаются как `422 Unprocessable Entity`.
 
@@ -643,8 +655,8 @@ API пакета** — внешние потребители использую�
 |---------|-----|----------|
 | `Id` | `uuid` | Первичный ключ (PK) |
 | `EntityId` | `uuid` | Идентификатор истории |
-| `CreateDate` | `timestamp` | Дата создания |
-| `EditDate` | `timestamp` | Дата редактирования (nullable) |
+| `CreateDate` | `timestamptz` | Дата создания (moment, UTC; default `now()`) |
+| `EditDate` | `timestamptz` | Дата редактирования (nullable) |
 | `Creator` | `varchar(255)` | Создатель |
 | `Editor` | `varchar(255)` | Редактор (nullable) |
 | `Snils` | `char(11)` | СНИЛС |
@@ -656,11 +668,19 @@ API пакета** — внешние потребители использую�
 | `PassportSeries` | `char(4)` | Серия паспорта |
 | `PassportNumber` | `char(6)` | Номер паспорта |
 | `PassportIssuePlace` | `varchar(500)` | Место выдачи паспорта |
-| `PassportIssueDate` | `timestamp` | Дата выдачи паспорта |
+| `PassportIssueDate` | `date` | Дата выдачи паспорта (календарная дата) |
 | `PassportDepartmentCode` | `char(6)` | Код подразделения |
 | `PassportBirthPlace` | `varchar(500)` | Место рождения |
-| `PassportBirthDate` | `timestamp` | Дата рождения |
+| `PassportBirthDate` | `date` | Дата рождения (календарная дата) |
 | `PassportRegistrationPlace` | `varchar(500)` | Место регистрации |
+
+> **Синхронизация с MS SQL:** схема `DbContracts.dbo.Performers` в MS SQL
+> актуализирована до того же состояния: `PassportBirthDate`/`PassportIssueDate` —
+> `date`, `CreateDate`/`EditDate` — `datetimeoffset(7)` (существующие значения
+> трактовались как московское время `+03:00` при миграции), `CreateDate` имеет
+> default `SYSDATETIMEOFFSET()`. EF Core маппит `DateTimeOffset` ↔ `datetimeoffset`
+> (MS SQL) и `DateTimeOffset` ↔ `timestamptz` (PostgreSQL), `DateOnly` ↔ `date` —
+> в обоих провайдерах.
 
 ### Схема связей
 ```

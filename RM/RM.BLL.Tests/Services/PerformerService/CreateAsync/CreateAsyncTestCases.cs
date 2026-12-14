@@ -151,9 +151,9 @@ public static class CreateAsyncTestCases
                 CreateInvalidCase(29, "Недопустимое значение пола.",
                     p => p.Gender = (GenderEnum)99, nameof(PerformerCreationModel.Gender)),
                 CreateInvalidCase(30, "Дата рождения в будущем.",
-                    p => p.PassportBirthDate = DateTime.UtcNow.AddDays(1), nameof(PerformerCreationModel.PassportBirthDate)),
+                    p => p.PassportBirthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1), nameof(PerformerCreationModel.PassportBirthDate)),
                 CreateInvalidCase(31, "Дата выдачи паспорта в будущем.",
-                    p => p.PassportIssueDate = DateTime.UtcNow.AddDays(1), nameof(PerformerCreationModel.PassportIssueDate)),
+                    p => p.PassportIssueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1), nameof(PerformerCreationModel.PassportIssueDate)),
                 CreateInvalidCase(32, "Дата выдачи паспорта раньше даты рождения.",
                     p => p.PassportIssueDate = p.PassportBirthDate.AddDays(-1), nameof(PerformerCreationModel.PassportIssueDate))
             };
@@ -205,10 +205,10 @@ public static class CreateAsyncTestCases
             PassportNumber = "123456",
             PassportSeries = "1234",
             PassportIssuePlace = new string('i', 500),
-            PassportIssueDate = new DateTime(2010, 5, 10, 0, 0, 0, DateTimeKind.Utc),
+            PassportIssueDate = new DateOnly(2010, 5, 10),
             PassportDepartmentCode = "123456",
             PassportBirthPlace = new string('b', 500),
-            PassportBirthDate = new DateTime(1990, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            PassportBirthDate = new DateOnly(1990, 3, 15),
             PassportRegistrationPlace = new string('r', 500)
         };
 
@@ -235,10 +235,10 @@ public static class CreateAsyncTestCases
             PassportNumber = "123456",
             PassportSeries = "1234",
             PassportIssuePlace = "ОУФМС России",
-            PassportIssueDate = new DateTime(2010, 5, 10, 0, 0, 0, DateTimeKind.Utc),
+            PassportIssueDate = new DateOnly(2010, 5, 10),
             PassportDepartmentCode = "123456",
             PassportBirthPlace = "г. Москва",
-            PassportBirthDate = new DateTime(1990, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            PassportBirthDate = new DateOnly(1990, 3, 15),
             PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
         };
 }

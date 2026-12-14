@@ -165,8 +165,8 @@ classDiagram
         <<RM.DAL.Abstractions>>
         +Guid Id
         +Guid EntityId
-        +DateTime CreateDate
-        +DateTime? EditDate
+        +DateTimeOffset CreateDate
+        +DateTimeOffset? EditDate
         +string Creator
         +string? Editor
         +string Snils
@@ -277,6 +277,8 @@ erDiagram
     PERFORMERS {
         uuid Id PK
         uuid EntityId
+        timestamptz CreateDate
+        timestamptz EditDate "nullable"
         varchar Creator
         varchar Editor
         varchar Snils
@@ -288,10 +290,10 @@ erDiagram
         varchar PassportNumber
         varchar PassportSeries
         varchar PassportIssuePlace
-        datetime PassportIssueDate
+        date PassportIssueDate
         varchar PassportDepartmentCode
         varchar PassportBirthPlace
-        datetime PassportBirthDate
+        date PassportBirthDate
         varchar PassportRegistrationPlace
     }
     WORK_UNITS {

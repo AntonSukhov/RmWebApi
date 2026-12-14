@@ -155,14 +155,14 @@ try
     var createdPerformerId = await performerService.CreateAsync(new PerformerCreationRequest
     {
         Creator = "admin",
-        Snils = "112-233-445 95",
+        Snils = "11223344595",
         Inn = "123456789012",
         Surname = "Ivanov",
         Name = "Ivan",
         Patronymic = "Ivanovich",
         Gender = GenderEnum.Male,
         PassportNumber = "123456",
-        PassportSeries = "12 34",
+        PassportSeries = "1234",
         PassportIssuePlace = "ОУФМС России",
         PassportIssueDate = new DateTime(2010, 5, 10),
         PassportDepartmentCode = "123456",
@@ -187,6 +187,8 @@ catch (Exception ex)
     Console.WriteLine($"API call failed: {ex.Message}");
 }
 ```
+
+> 💡 `PassportBirthDate` and `PassportIssueDate` are calendar dates: the time part is ignored on the server (stored as SQL `date`). The DTO properties remain `DateTime` for .NET Standard 2.0 compatibility — pass the date at midnight and read only the date part.
 
 > 💡 On **.NET Framework** the same code works as shown; `IHttpClientFactory` is provided by the `Microsoft.Extensions.Http` dependency.
 
@@ -238,8 +240,8 @@ Dependency versions required by the package:
 
 | Dependency | Version |
 |------------|---------|
-| `Microsoft.Extensions.Http` | 11.0.0 |
-| `System.Text.Json` | 11.0.0 |
+| `Microsoft.Extensions.Http` | 11.0.1 |
+| `System.Text.Json` | 11.0.1 |
 
 > 💡 `System.Text.Json` is referenced explicitly because .NET Standard 2.0 does not include it in the platform — it is required by the generated client for serialization.
 
@@ -459,6 +461,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.3.1** | `netstandard2.0` | Fixed `PerformerResponse.PassportBirthDate`/`PassportIssueDate` mapping: calendar dates (no time part) are now taken as-is instead of `.UtcDateTime`, which shifted the date one day back for clients in time zones ahead of UTC. Updated `System.Text.Json` to 11.0.1 and `Microsoft.Extensions.Http` to 11.0.1 (fixes known vulnerabilities in 11.0.0). Public API unchanged. |
 | **2.3.0** | `netstandard2.0` | Added `IPerformerService.CreateAsync(PerformerCreationRequest, CancellationToken?)` — creates a contract performer (`POST /api/performer`) and returns its `Guid`. `AddRmWebApi()` now also registers `IPerformerService`. No breaking changes. |
 | **2.2.0** | `netstandard2.0` | Updated dependencies to `Microsoft.Extensions.Http` 11.0.0 and `System.Text.Json` 11.0.0 (from 9.0.23). Target framework and public API (service interfaces, DTOs, `AddRmWebApi`) are unchanged. Consumers on .NET Framework may need binding redirects for the new dependency versions. |
 | **2.1.0** | `netstandard2.0` | Added `IWorkUnitService.GetByIdAsync(short, CancellationToken?)` — get a work unit by ID (`GET /api/work-unit/{workUnitId}`). |

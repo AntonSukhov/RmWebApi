@@ -29,7 +29,7 @@ public class PerformerEntity
     /// <value>
     /// Дата и время создания исполнителя.
     /// </value>
-    public DateTime CreateDate { get; set; }
+    public DateTimeOffset CreateDate { get; set; }
 
     /// <summary>
     /// Получает или задаёт дату и время редактирования исполнителя.
@@ -37,7 +37,7 @@ public class PerformerEntity
     /// <value>
     /// Дата и время редактирования исполнителя.
     /// </value>
-    public DateTime? EditDate { get; set; }
+    public DateTimeOffset? EditDate { get; set; }
 
     /// <summary>
     /// Получает или задаёт создателя исполнителя.
@@ -133,7 +133,7 @@ public class PerformerEntity
     /// <value>
     /// Дата выдачи паспорта исполнителя.
     /// </value>
-    public DateTime PassportIssueDate { get; set; }
+    public DateOnly PassportIssueDate { get; set; }
 
     /// <summary>
     /// Получает или задаёт код подразделения паспорта исполнителя.
@@ -157,7 +157,7 @@ public class PerformerEntity
     /// <value>
     /// Дата рождения в паспорте исполнителя.
     /// </value>
-    public DateTime PassportBirthDate { get; set; }
+    public DateOnly PassportBirthDate { get; set; }
 
     /// <summary>
     /// Получает или задаёт место регистрации в паспорте исполнителя.

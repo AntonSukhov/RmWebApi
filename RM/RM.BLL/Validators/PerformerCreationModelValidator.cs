@@ -128,11 +128,11 @@ public class PerformerCreationModelValidator: AbstractValidator<PerformerCreatio
                                                  .WithMessage(ValidationMessages.LengthRange)
                                                  .WithName(FieldNames.PerformerPassportRegistrationPlace);
 
-        RuleFor(p => p.PassportBirthDate).Must(p => p <= DateTime.UtcNow)
+        RuleFor(p => p.PassportBirthDate).Must(p => p <= DateOnly.FromDateTime(DateTime.UtcNow))
                                          .WithMessage(ValidationMessages.DateInFuture)
                                          .WithName(FieldNames.PerformerPassportBirthDate);
 
-        RuleFor(p => p.PassportIssueDate).Must(p => p <= DateTime.UtcNow)
+        RuleFor(p => p.PassportIssueDate).Must(p => p <= DateOnly.FromDateTime(DateTime.UtcNow))
                                          .WithMessage(ValidationMessages.DateInFuture)
                                          .WithName(FieldNames.PerformerPassportIssueDate);
 

@@ -30,7 +30,7 @@ public static class GetAllAsyncTestCases
         {
             Id = id,
             EntityId = entityId,
-            CreateDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            CreateDate = new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero),
             EditDate = null,
             Creator = "Creator1",
             Editor = null,
@@ -43,10 +43,10 @@ public static class GetAllAsyncTestCases
             PassportNumber = "123456",
             PassportSeries = "1234",
             PassportIssuePlace = "ОУФМС России",
-            PassportIssueDate = new DateTime(2010, 5, 10, 0, 0, 0, DateTimeKind.Utc),
+            PassportIssueDate = new DateOnly(2010, 5, 10),
             PassportDepartmentCode = "123-456",
             PassportBirthPlace = "г. Москва",
-            PassportBirthDate = new DateTime(1990, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            PassportBirthDate = new DateOnly(1990, 3, 15),
             PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
         };
 
@@ -63,7 +63,7 @@ public static class GetAllAsyncTestCases
         {
             Id = id,
             EntityId = entityId,
-            CreateDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            CreateDate = new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero),
             EditDate = null,
             Creator = "Creator1",
             Editor = null,
@@ -76,10 +76,10 @@ public static class GetAllAsyncTestCases
             PassportNumber = "123456",
             PassportSeries = "1234",
             PassportIssuePlace = "ОУФМС России",
-            PassportIssueDate = new DateTime(2010, 5, 10, 0, 0, 0, DateTimeKind.Utc),
+            PassportIssueDate = new DateOnly(2010, 5, 10),
             PassportDepartmentCode = "123-456",
             PassportBirthPlace = "г. Москва",
-            PassportBirthDate = new DateTime(1990, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            PassportBirthDate = new DateOnly(1990, 3, 15),
             PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
         };
 

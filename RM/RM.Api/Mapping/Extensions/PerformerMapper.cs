@@ -67,10 +67,12 @@ namespace RM.Api.Mapping.Extensions
                 PassportNumber = performerResponse.PassportNumber ?? string.Empty,
                 PassportSeries = performerResponse.PassportSeries ?? string.Empty,
                 PassportIssuePlace = performerResponse.PassportIssuePlace ?? string.Empty,
-                PassportIssueDate = performerResponse.PassportIssueDate.UtcDateTime,
+                // Паспортные даты — календарные даты без времени: берём дату «как есть»,
+                // без UtcDateTime, иначе для клиентов с TZ впереди UTC дата сдвинется на день назад.
+                PassportIssueDate = performerResponse.PassportIssueDate.DateTime.Date,
                 PassportDepartmentCode = performerResponse.PassportDepartmentCode ?? string.Empty,
                 PassportBirthPlace = performerResponse.PassportBirthPlace ?? string.Empty,
-                PassportBirthDate = performerResponse.PassportBirthDate.UtcDateTime,
+                PassportBirthDate = performerResponse.PassportBirthDate.DateTime.Date,
                 PassportRegistrationPlace = performerResponse.PassportRegistrationPlace ?? string.Empty,
             };
         }

@@ -94,7 +94,7 @@ namespace RM.BLL.Abstractions.Models
         /// <value>
         /// Дата выдачи паспорта исполнителя.
         /// </value>
-        public DateTime PassportIssueDate { get; set; }
+        public DateOnly PassportIssueDate { get; set; }
 
         /// <summary>
         /// Получает или задаёт код подразделения паспорта исполнителя.
@@ -118,7 +118,7 @@ namespace RM.BLL.Abstractions.Models
         /// <value>
         /// Дата рождения в паспорте исполнителя.
         /// </value>
-        public DateTime PassportBirthDate { get; set; }
+        public DateOnly PassportBirthDate { get; set; }
 
         /// <summary>
         /// Получает или задаёт место регистрации в паспорте исполнителя.
