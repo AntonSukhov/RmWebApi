@@ -140,7 +140,8 @@ RM/
   Валидаторы моделей реализуют `IAbstractValidator<T>` и вызывают
   `ValidateAndThrowCustomAsync` из `RM.BLL.Extensions.ValidatorExtensions`.
   Зарегистрированные валидаторы: `PageOptionsValidator`, `WorkTypeNameValidator`,
-  `WorkTypeUpdationModelValidator`, `PerformerCreationModelValidator`.
+  `WorkTypeUpdationModelValidator`, `PerformerCreationModelValidator`,
+  `PerformerUpdationModelValidator`.
 
   **Правила `PerformerCreationModelValidator`** (длины взяты из фактической схемы
   таблицы `Performers`):
@@ -158,6 +159,10 @@ RM/
   | `PassportIssuePlace`, `PassportBirthPlace`, `PassportRegistrationPlace` | не пустые, ≤ 500 (`varchar(500)`) |
   | `PassportBirthDate` | не в будущем |
   | `PassportIssueDate` | не в будущем и не раньше `PassportBirthDate` |
+
+  **`PerformerUpdationModelValidator`** повторяет правила `PerformerCreationModelValidator`,
+  но вместо `Creator` проверяет `Editor` (не пустое, ≤ 255), а дополнительно требует
+  непустой `Id` (`NotEmpty`).
 
   Ошибки валидации возвращаются как `422 Unprocessable Entity` (`ValidationProblemDetails`).
 
@@ -264,6 +269,7 @@ RM.BLL.Tests/
 │       ├── GetAllAsync/
 │       ├── GetByIdAsync/
 │       ├── CreateAsync/
+│       ├── UpdateAsync/
 │       ├── DeleteAsync/
 │       ├── PerformerServiceFixture.cs
 │       └── PerformerModelEqualityComparer.cs
@@ -373,8 +379,10 @@ public async Task RethrowsRepositoryException(Exception expectedException)
 Для сравнения коллекций используется `AssertHelper.CollectionEqual(result, expected, comparer)`.
 
 #### Проверка валидации (невалидные сценарии)
-Невалидные сценарии `CreateAsync` описаны в `CreateAsyncTestCases.UnSuccessTestCases`
-через локальный тип `PerformerCreationInvalidCase` (`InputData` + `ExpectedFieldName`).
+Невалидные сценарии `CreateAsync` / `UpdateAsync` описаны в
+`CreateAsyncTestCases.UnSuccessTestCases` / `UpdateAsyncTestCases.UnSuccessTestCases`
+через локальные типы `PerformerCreationInvalidCase` / `PerformerUpdationInvalidCase`
+(`InputData` + `ExpectedFieldName`).
 Тест проверяет не только тип исключения, но и **поле**, по которому оно возникло:
 
 ```csharp
@@ -388,10 +396,17 @@ var failedFieldNames = exception switch
 Assert.Contains(testCase.ExpectedFieldName, failedFieldNames);
 ```
 
-`ExpectedFieldName` задаётся через `nameof(PerformerCreationModel.X)` (см. примечание
-про `FieldName` в разделе «Валидация»). Дополнительно проверяется, что при ошибке
-валидации `IPerformerRepository.CreateAsync` не вызывается (`Times.Never`).
+`ExpectedFieldName` задаётся через `nameof(PerformerCreationModel.X)` /
+`nameof(PerformerUpdationModel.X)` (см. примечание про `FieldName` в разделе
+«Валидация»). Дополнительно проверяется, что при ошибке валидации
+`IPerformerRepository.CreateAsync` / `UpdateAsync` не вызывается (`Times.Never`).
 Успешные сценарии включают граничные значения длин (255/250/500) и пустой `Inn`.
+
+> ⚠️ `BaseTest<TFixture>` из `Infrastructure.Testing.XUnit` реализует
+> `IClassFixture<TFixture>` — мок репозитория один на весь класс тестов, и порядок
+> выполнения тестов внутри класса не гарантирован. Поэтому невалидные тесты перед
+> `Act` вызывают `_fixture.<Service>RepositoryMock.Reset()`, чтобы проверка
+> `Times.Never` не зависела от вызовов, оставшихся от успешных сценариев.
 
 ### Публикация
 ```bash
@@ -511,7 +526,7 @@ document-фильтр.
 
 ### Публикация NuGet-пакетов
 
-Клиентская библиотека **RM.Api** (v2.3.1) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
+Клиентская библиотека **RM.Api** (v2.4.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
 
 | Пакет | ID | Зависимости в nuspec |
 |-------|----|----------------------|
@@ -535,7 +550,7 @@ API пакета** — внешние потребители использую�
 
 Все три сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
 `GetAllAsync`, `GetByIdAsync`, `CreateAsync` (возвращает `Guid` созданного исполнителя,
-с версии `RM.Api` 2.3.0) и `DeleteAsync`.
+с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`.
 
 **System.Text.Json** добавлен как явная зависимость, потому что на .NET Standard 2.0 этот пакет не включён в платформу — он необходим сгенерированному клиенту для сериализации/десериализации JSON.
 
@@ -617,11 +632,14 @@ API пакета** — внешние потребители использую�
 - `GET /api/performer/all` — получить список (с пагинацией)
 - `GET /api/performer/{performerId:guid}` — получить по ID
 - `POST /api/performer` — создать; возвращает `Guid` созданного исполнителя
+- `PUT /api/performer` — обновить; ИД исполнителя передаётся в теле запроса
 - `DELETE /api/performer/{performerId:guid}` — удалить
 
 > При создании BLL-сервис сам заполняет `Id` (новый `Guid`), `EntityId` (равен `Id`)
-> и `CreateDate` (`DateTimeOffset.UtcNow`). Обновление исполнителей (`PUT`) пока не реализовано.
-> Входные данные проверяются `PerformerCreationModelValidator` (см. раздел «Валидация»);
+> и `CreateDate` (`DateTimeOffset.UtcNow`). При обновлении сервис заполняет `EditDate`
+> (`DateTimeOffset.UtcNow`); `Creator`, `EntityId` и `CreateDate` неизменяемы.
+> Входные данные проверяются `PerformerCreationModelValidator` /
+> `PerformerUpdationModelValidator` (см. раздел «Валидация»);
 > ошибки возвращаются как `422 Unprocessable Entity`.
 
 ---

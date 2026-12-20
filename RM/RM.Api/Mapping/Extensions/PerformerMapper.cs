@@ -40,6 +40,39 @@ namespace RM.Api.Mapping.Extensions
         }
 
         /// <summary>
+        /// Преобразует <see cref="PerformerUpdationRequest"/> в 
+        /// <see cref="GeneratedApiClients.PerformerUpdationRequest"/>.
+        /// </summary>
+        /// <param name="request">Запрос на обновление исполнителя договоров.</param>
+        /// <returns>Запрос на обновление исполнителя договоров для внешнего API.</returns>
+        public static GeneratedApiClients.PerformerUpdationRequest ToPerformerUpdationRequest(
+            this PerformerUpdationRequest request)
+        {
+            if (request is null)
+                throw new ArgumentNullException(nameof(request));
+
+            return new GeneratedApiClients.PerformerUpdationRequest
+            {
+                Id = request.Id,
+                Editor = request.Editor ?? string.Empty,
+                Snils = request.Snils ?? string.Empty,
+                Inn = request.Inn,
+                Surname = request.Surname ?? string.Empty,
+                Name = request.Name ?? string.Empty,
+                Patronymic = request.Patronymic ?? string.Empty,
+                Gender = (GeneratedApiClients.GenderEnum)(int)request.Gender,
+                PassportNumber = request.PassportNumber ?? string.Empty,
+                PassportSeries = request.PassportSeries ?? string.Empty,
+                PassportIssuePlace = request.PassportIssuePlace ?? string.Empty,
+                PassportIssueDate = request.PassportIssueDate,
+                PassportDepartmentCode = request.PassportDepartmentCode ?? string.Empty,
+                PassportBirthPlace = request.PassportBirthPlace ?? string.Empty,
+                PassportBirthDate = request.PassportBirthDate,
+                PassportRegistrationPlace = request.PassportRegistrationPlace ?? string.Empty
+            };
+        }
+
+        /// <summary>
         /// Преобразует <see cref="GeneratedApiClients.PerformerResponse"/> в <see cref="PerformerResponse"/>.
         /// </summary>
         /// <param name="performerResponse">Ответ исполнителя договоров из внешнего API.</param>

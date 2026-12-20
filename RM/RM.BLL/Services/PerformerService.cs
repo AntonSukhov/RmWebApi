@@ -20,6 +20,7 @@ namespace RM.BLL.Services
         private readonly IPerformerRepository _performerRepository;
         private readonly IPageOptionsValidator _pageOptionsValidator;
         private readonly IPerformerCreationModelValidator _performerCreationModelValidator;
+        private readonly IPerformerUpdationModelValidator _performerUpdationModelValidator;
         private readonly IPageOptionsBllMappers _pageOptionsBllMappers;
         private readonly IPerformerBllMappers _performerBllMappers;
 
@@ -29,23 +30,27 @@ namespace RM.BLL.Services
         /// <param name="performerRepository">Репозиторий исполнителей договоров.</param>
         /// <param name="pageOptionsValidator">Валидатор настроек страницы.</param>
         /// <param name="performerCreationModelValidator">Валидатор модели создания исполнителя договоров.</param>
+        /// <param name="performerUpdationModelValidator">Валидатор модели обновления исполнителя договоров.</param>
         /// <param name="pageOptionsBllMappers">Контейнер мапперов для работы с настройками страницы.</param>
         /// <param name="performerBllMappers">Контейнер мапперов для работы с исполнителями договоров.</param>
         public PerformerService(IPerformerRepository performerRepository, 
             IPageOptionsValidator pageOptionsValidator,
             IPerformerCreationModelValidator performerCreationModelValidator,
+            IPerformerUpdationModelValidator performerUpdationModelValidator,
             IPageOptionsBllMappers pageOptionsBllMappers,
             IPerformerBllMappers performerBllMappers)
         {
             ArgumentNullException.ThrowIfNull(performerRepository, nameof(performerRepository));
             ArgumentNullException.ThrowIfNull(pageOptionsValidator, nameof(pageOptionsValidator));
             ArgumentNullException.ThrowIfNull(performerCreationModelValidator, nameof(performerCreationModelValidator));
+            ArgumentNullException.ThrowIfNull(performerUpdationModelValidator, nameof(performerUpdationModelValidator));
             ArgumentNullException.ThrowIfNull(pageOptionsBllMappers, nameof(pageOptionsBllMappers));
             ArgumentNullException.ThrowIfNull(performerBllMappers, nameof(performerBllMappers));
 
             _performerRepository = performerRepository;
             _pageOptionsValidator = pageOptionsValidator;
             _performerCreationModelValidator = performerCreationModelValidator;
+            _performerUpdationModelValidator = performerUpdationModelValidator;
             _pageOptionsBllMappers = pageOptionsBllMappers;
             _performerBllMappers = performerBllMappers;
         }
@@ -99,6 +104,26 @@ namespace RM.BLL.Services
             await _performerRepository.CreateAsync(performer);
 
             return performer.Id;
+        }
+
+        /// <inheritdoc/>
+        public async Task UpdateAsync(PerformerUpdationModel performerUpdationModel)
+        {
+            ArgumentNullException.ThrowIfNull(performerUpdationModel);
+
+            await _performerUpdationModelValidator.ValidateAndThrowAsync(performerUpdationModel);
+
+            if (await _performerRepository.GetByIdAsync(performerUpdationModel.Id) == null)
+            {
+                throw new DataNotFoundException(
+                    $"Исполнитель договоров по ИД '{performerUpdationModel.Id}' не существует.");
+            }
+
+            var performer = _performerBllMappers.ToPerformerEntityForUpdate.Map(performerUpdationModel);
+
+            performer.EditDate = DateTimeOffset.UtcNow;
+
+            await _performerRepository.UpdateAsync(performer);
         }
 
         /// <inheritdoc/>

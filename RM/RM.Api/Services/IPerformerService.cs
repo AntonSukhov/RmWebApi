@@ -43,6 +43,16 @@ namespace RM.Api.Services
             CancellationToken? cancellationToken = null);
 
         /// <summary>
+        /// Обновляет исполнителя договоров.
+        /// </summary>
+        /// <param name="performerUpdationRequest">Запрос на обновление исполнителя договоров.</param>
+        /// <param name="cancellationToken">Токен отмены.</param>
+        /// <returns>Задача, завершаемая после обновления.</returns>
+        Task UpdateAsync(
+            PerformerUpdationRequest performerUpdationRequest,
+            CancellationToken? cancellationToken = null);
+
+        /// <summary>
         /// Удаляет исполнителя договоров.
         /// </summary>
         /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>

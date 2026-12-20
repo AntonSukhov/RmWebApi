@@ -182,6 +182,38 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Performers"
+        ],
+        "summary": "Обновляет исполнителя договоров.",
+        "operationId": "UpdatePerformerAsync",
+        "requestBody": {
+          "description": "Запрос на обновление исполнителя договоров.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerUpdationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerUpdationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformerUpdationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/api/work-type/all": {
@@ -596,6 +628,75 @@
         "type": "object",
         "properties": {
           "creator": {
+            "type": "string",
+            "nullable": true
+          },
+          "snils": {
+            "type": "string",
+            "nullable": true
+          },
+          "inn": {
+            "type": "string",
+            "nullable": true
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "patronymic": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/GenderEnum"
+          },
+          "passportNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportSeries": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportIssuePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportIssueDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "passportDepartmentCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportBirthPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "passportBirthDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "passportRegistrationPlace": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PerformerUpdationRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editor": {
             "type": "string",
             "nullable": true
           },

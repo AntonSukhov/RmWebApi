@@ -10,7 +10,9 @@ public class FieldNames
     public const string WorkTypeId = "ИД вида работ";
     public const string WorkTypeName = "Название вида работ";
 
+    public const string PerformerId = "ИД исполнителя";
     public const string PerformerCreator = "Создатель исполнителя";
+    public const string PerformerEditor = "Редактор исполнителя";
     public const string PerformerSnils = "СНИЛС исполнителя";
     public const string PerformerInn = "ИНН исполнителя";
     public const string PerformerSurname = "Фамилия исполнителя";

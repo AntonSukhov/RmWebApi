@@ -52,6 +52,32 @@ namespace RM.DAL.Repositories
         }
 
         /// <inheritdoc/>
+        public async Task UpdateAsync(PerformerEntity performer)
+        {
+            IEnumerable<string> updatedProperties =
+            [
+                nameof(PerformerEntity.EditDate),
+                nameof(PerformerEntity.Editor),
+                nameof(PerformerEntity.Snils),
+                nameof(PerformerEntity.Inn),
+                nameof(PerformerEntity.Surname),
+                nameof(PerformerEntity.Name),
+                nameof(PerformerEntity.Patronymic),
+                nameof(PerformerEntity.Gender),
+                nameof(PerformerEntity.PassportNumber),
+                nameof(PerformerEntity.PassportSeries),
+                nameof(PerformerEntity.PassportIssuePlace),
+                nameof(PerformerEntity.PassportIssueDate),
+                nameof(PerformerEntity.PassportDepartmentCode),
+                nameof(PerformerEntity.PassportBirthPlace),
+                nameof(PerformerEntity.PassportBirthDate),
+                nameof(PerformerEntity.PassportRegistrationPlace)
+            ];
+
+            await _dbContext.UpdateEntityIfChangedAsync(performer, updatedProperties);
+        }
+
+        /// <inheritdoc/>
         public async Task<int> DeleteAsync(Guid performerId)
         {
             return await _dbContext.Performers.Where(p => p.Id == performerId)

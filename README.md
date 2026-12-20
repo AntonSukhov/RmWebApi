@@ -139,7 +139,7 @@ flowchart TD
 
 ## UML Class Diagram of the Performer Domain
 
-End-to-end data path through the layers: `PerformerEntity` → `PerformerModel` → `PerformerResponse`. Each class lives in its own layer and does not depend on its neighbors directly — AutoMapper connects them. Creation goes in the opposite direction: `PerformerCreationRequest` → `PerformerCreationModel` → `PerformerEntity`, and the service returns the new performer's `Guid`.
+End-to-end data path through the layers: `PerformerEntity` → `PerformerModel` → `PerformerResponse`. Each class lives in its own layer and does not depend on its neighbors directly — AutoMapper connects them. Creation goes in the opposite direction: `PerformerCreationRequest` → `PerformerCreationModel` → `PerformerEntity`, and the service returns the new performer's `Guid`. Update follows the same path: `PerformerUpdationRequest` → `PerformerUpdationModel` → `PerformerEntity`.
 
 ```mermaid
 classDiagram
@@ -151,6 +151,7 @@ classDiagram
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
         +CreateAsync(performer)
+        +UpdateAsync(performer)
         +DeleteAsync(performerId) int
     }
     class PerformerRepository {
@@ -159,6 +160,7 @@ classDiagram
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
         +CreateAsync(performer)
+        +UpdateAsync(performer)
         +DeleteAsync(performerId) int
     }
     class PerformerEntity {
@@ -184,6 +186,7 @@ classDiagram
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationModel) Guid
+        +UpdateAsync(performerUpdationModel)
         +DeleteAsync(performerId)
     }
     class PerformerService {
@@ -193,6 +196,7 @@ classDiagram
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationModel) Guid
+        +UpdateAsync(performerUpdationModel)
         +DeleteAsync(performerId)
     }
     class PerformerModel {
@@ -212,6 +216,7 @@ classDiagram
         +GetAllAsync(pageOptions)
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationRequest) Guid
+        +UpdateAsync(performerUpdationRequest)
         +DeleteAsync(performerId)
     }
     class PerformerResponse {
@@ -246,6 +251,30 @@ classDiagram
         +GenderEnum Gender
         +... passport data
     }
+    class PerformerUpdationRequest {
+        <<RM.Api>>
+        +Guid Id
+        +string Editor
+        +string Snils
+        +string? Inn
+        +string Surname
+        +string Name
+        +string Patronymic
+        +GenderEnum Gender
+        +... passport data
+    }
+    class PerformerUpdationModel {
+        <<RM.BLL.Abstractions>>
+        +Guid Id
+        +string Editor
+        +string Snils
+        +string? Inn
+        +string Surname
+        +string Name
+        +string Patronymic
+        +GenderEnum Gender
+        +... passport data
+    }
 
     IPerformerRepository <|.. PerformerRepository : implements
     IPerformerService <|.. PerformerService : implements
@@ -255,8 +284,11 @@ classDiagram
     PerformerApiController --> IPerformerService : depends on
     PerformerApiController --> PerformerResponse : returns
     PerformerApiController --> PerformerCreationRequest : accepts
+    PerformerApiController --> PerformerUpdationRequest : accepts
     PerformerCreationRequest --> PerformerCreationModel : maps to
     PerformerCreationModel --> PerformerEntity : maps to
+    PerformerUpdationRequest --> PerformerUpdationModel : maps to
+    PerformerUpdationModel --> PerformerEntity : maps to
 
     style IPerformerRepository fill:#70ad47,color:#fff
     style IPerformerService fill:#70ad47,color:#fff
@@ -362,11 +394,10 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 | `GET` | `/api/performer/all` | Get all contract performers (paginated) |
 | `GET` | `/api/performer/{performerId:guid}` | Get a contract performer by ID |
 | `POST` | `/api/performer` | Create a contract performer; returns the new performer's `Guid` |
+| `PUT` | `/api/performer` | Update a contract performer (the performer's `Id` is part of the body) |
 | `DELETE` | `/api/performer/{performerId:guid}` | Delete a contract performer |
 
-> ⚠️ Performer update (`PUT`) is not implemented yet.
-
-> 💡 The `POST` payload is validated by `PerformerCreationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
+> 💡 The `POST` payload is validated by `PerformerCreationModelValidator`, and the `PUT` payload by `PerformerUpdationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
 
 ---
 

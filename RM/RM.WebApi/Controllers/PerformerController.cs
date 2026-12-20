@@ -96,6 +96,20 @@ public class PerformerController : ControllerBase
     }
 
     /// <summary>
+    /// Обновляет исполнителя договоров.
+    /// </summary>
+    /// <param name="performerUpdationRequest">Запрос на обновление исполнителя договоров.</param>
+    /// <returns/>
+    [HttpPut]
+    [SwaggerOperation(OperationId = "UpdatePerformerAsync")]
+    public async Task UpdateAsync(PerformerUpdationRequest performerUpdationRequest)
+    {
+        var performerUpdationModel = _performerApiMappers.ToPerformerUpdationModel.Map(performerUpdationRequest);
+
+        await _performerService.UpdateAsync(performerUpdationModel);
+    }
+
+    /// <summary>
     /// Удаляет исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>

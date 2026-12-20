@@ -417,6 +417,90 @@ namespace RM.Api.GeneratedApiClients
         }
 
         /// <summary>
+        /// Обновляет исполнителя договоров.
+        /// </summary>
+        /// <param name="body">Запрос на обновление исполнителя договоров.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task UpdatePerformerAsync(PerformerUpdationRequest? body)
+        {
+            return UpdatePerformerAsync(body, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Обновляет исполнителя договоров.
+        /// </summary>
+        /// <param name="body">Запрос на обновление исполнителя договоров.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task UpdatePerformerAsync(PerformerUpdationRequest? body, System.Threading.CancellationToken cancellationToken)
+        {
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    var json_ = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(body, JsonSerializerSettings);
+                    var content_ = new System.Net.Http.ByteArrayContent(json_);
+                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
+                    request_.Content = content_;
+                    request_.Method = new System.Net.Http.HttpMethod("PUT");
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                
+                    // Operation Path: "api/performer"
+                    urlBuilder_.Append("api/performer");
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            return;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
         /// Предоставляет все виды работ.
         /// </summary>
         /// <returns>OK</returns>
@@ -1243,6 +1327,60 @@ namespace RM.Api.GeneratedApiClients
 
         [System.Text.Json.Serialization.JsonPropertyName("creator")]
         public string? Creator { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("snils")]
+        public string? Snils { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("inn")]
+        public string? Inn { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("surname")]
+        public string? Surname { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("patronymic")]
+        public string? Patronymic { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("gender")]
+        public GenderEnum Gender { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportNumber")]
+        public string? PassportNumber { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportSeries")]
+        public string? PassportSeries { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportIssuePlace")]
+        public string? PassportIssuePlace { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportIssueDate")]
+        public System.DateTimeOffset PassportIssueDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportDepartmentCode")]
+        public string? PassportDepartmentCode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportBirthPlace")]
+        public string? PassportBirthPlace { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportBirthDate")]
+        public System.DateTimeOffset PassportBirthDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("passportRegistrationPlace")]
+        public string? PassportRegistrationPlace { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    internal partial class PerformerUpdationRequest
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("editor")]
+        public string? Editor { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("snils")]
         public string? Snils { get; set; } = default!;

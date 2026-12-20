@@ -173,6 +173,29 @@ try
 
     Console.WriteLine($"Created performer with ID: {createdPerformerId}");
 
+    // Update a performer (the performer's ID is part of the request body)
+    await performerService.UpdateAsync(new PerformerUpdationRequest
+    {
+        Id = createdPerformerId,
+        Editor = "admin",
+        Snils = "11223344595",
+        Inn = "123456789012",
+        Surname = "Ivanov",
+        Name = "Ivan",
+        Patronymic = "Ivanovich",
+        Gender = GenderEnum.Male,
+        PassportNumber = "123456",
+        PassportSeries = "1234",
+        PassportIssuePlace = "ОУФМС России",
+        PassportIssueDate = new DateTime(2010, 5, 10),
+        PassportDepartmentCode = "123456",
+        PassportBirthPlace = "г. Москва",
+        PassportBirthDate = new DateTime(1990, 3, 15),
+        PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
+    });
+
+    Console.WriteLine($"Updated performer with ID: {createdPerformerId}");
+
     // Create work type
     var workTypeId = await workTypeService.CreateAsync(new WorkTypeCreationRequest
     {
@@ -366,7 +389,7 @@ The main types provided by this library are:
       <td>Gets a work unit by ID</td>
     </tr>
     <tr>
-      <td rowspan="4"><code>PerformerService</code></td>
+      <td rowspan="5"><code>PerformerService</code></td>
       <td><code>GetAllAsync</code></td>
       <td>Gets all contract performers with pagination</td>
     </tr>
@@ -377,6 +400,10 @@ The main types provided by this library are:
     <tr>
       <td><code>CreateAsync</code></td>
       <td>Creates a contract performer; returns the ID (<code>Guid</code>) of the created performer</td>
+    </tr>
+    <tr>
+      <td><code>UpdateAsync</code></td>
+      <td>Updates a contract performer (the performer's ID is part of the request)</td>
     </tr>
     <tr>
       <td><code>DeleteAsync</code></td>
@@ -396,6 +423,7 @@ The main types provided by this library are:
 | `RM.Api.DTOs.Requests.WorkTypeCreationRequest` | DTO for creating a work type |
 | `RM.Api.DTOs.Requests.WorkTypeUpdationRequest` | DTO for updating a work type |
 | `RM.Api.DTOs.Requests.PerformerCreationRequest` | DTO for creating a contract performer |
+| `RM.Api.DTOs.Requests.PerformerUpdationRequest` | DTO for updating a contract performer |
 | `RM.Api.DTOs.Requests.PageOptionsRequest` | DTO for pagination options |
 
 ### 📤 Responses
@@ -461,6 +489,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.4.0** | `netstandard2.0` | Added `IPerformerService.UpdateAsync(PerformerUpdationRequest, CancellationToken?)` — updates a contract performer (`PUT /api/performer`, the performer's ID is part of the request body). Added `PerformerUpdationRequest` DTO. No breaking changes. |
 | **2.3.1** | `netstandard2.0` | Fixed `PerformerResponse.PassportBirthDate`/`PassportIssueDate` mapping: calendar dates (no time part) are now taken as-is instead of `.UtcDateTime`, which shifted the date one day back for clients in time zones ahead of UTC. Updated `System.Text.Json` to 11.0.1 and `Microsoft.Extensions.Http` to 11.0.1 (fixes known vulnerabilities in 11.0.0). Public API unchanged. |
 | **2.3.0** | `netstandard2.0` | Added `IPerformerService.CreateAsync(PerformerCreationRequest, CancellationToken?)` — creates a contract performer (`POST /api/performer`) and returns its `Guid`. `AddRmWebApi()` now also registers `IPerformerService`. No breaking changes. |
 | **2.2.0** | `netstandard2.0` | Updated dependencies to `Microsoft.Extensions.Http` 11.0.0 and `System.Text.Json` 11.0.0 (from 9.0.23). Target framework and public API (service interfaces, DTOs, `AddRmWebApi`) are unchanged. Consumers on .NET Framework may need binding redirects for the new dependency versions. |
@@ -469,7 +498,7 @@ RM.Api/
 | **2.0.0** | `netstandard2.0` | Retargeted from `net9.0` to .NET Standard 2.0 — usable from **.NET Framework 4.6.1+** (incl. 4.8). Added explicit `System.Text.Json` dependency (required by the generated client on .NET Standard). Public API (service interfaces, DTOs, `AddRmWebApi`) is unchanged. |
 | 1.0.0 | `net9.0` | First packaged release. |
 
-> 💡 `PerformerService.CreateAsync` throws `ApiException` on a failed request; server-side validation errors surface as **HTTP 422** with a `ValidationProblemDetails` body (the generated client does not deserialize it into a typed exception).
+> 💡 `PerformerService.CreateAsync` and `UpdateAsync` throw `ApiException` on a failed request; server-side validation errors surface as **HTTP 422** with a `ValidationProblemDetails` body (the generated client does not deserialize it into a typed exception).
 
 ---
 

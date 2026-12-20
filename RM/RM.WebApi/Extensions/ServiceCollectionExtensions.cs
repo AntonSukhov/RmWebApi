@@ -111,6 +111,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IWorkTypeNameValidator, WorkTypeNameValidator>();
         services.AddSingleton<IWorkTypeUpdationModelValidator, WorkTypeUpdationModelValidator>();
         services.AddSingleton<IPerformerCreationModelValidator, PerformerCreationModelValidator>();
+        services.AddSingleton<IPerformerUpdationModelValidator, PerformerUpdationModelValidator>();
         services.AddSingleton<WorkTypeNamePropertyValidator>();
 
         return services;
@@ -127,10 +128,12 @@ public static class ServiceCollectionExtensions
             typeof(Mapping.Profiles.WorkUnitMappingProfile), 
             typeof(Mapping.Profiles.PerformerMappingProfile), 
             typeof(Mapping.Profiles.PerformerCreationMappingProfile), 
+            typeof(Mapping.Profiles.PerformerUpdationMappingProfile), 
             typeof(WorkUnitMappingProfile), 
             typeof(WorkTypeShortMappingProfile),
             typeof(PerformerMappingProfile),
-            typeof(PerformerCreationMappingProfile));
+            typeof(PerformerCreationMappingProfile),
+            typeof(PerformerUpdationMappingProfile));
 
         return services;
     }

@@ -66,6 +66,11 @@ public static class RepositoryMethodNames
         public const string CreateAsync = $"{nameof(IPerformerRepository)}.{nameof(IPerformerRepository.CreateAsync)}";
 
         /// <summary>
+        /// Имя метода <see cref="IPerformerRepository.UpdateAsync"/>.
+        /// </summary>
+        public const string UpdateAsync = $"{nameof(IPerformerRepository)}.{nameof(IPerformerRepository.UpdateAsync)}";
+
+        /// <summary>
         /// Имя метода <see cref="IPerformerRepository.DeleteAsync"/>.
         /// </summary>
         public const string DeleteAsync = $"{nameof(IPerformerRepository)}.{nameof(IPerformerRepository.DeleteAsync)}";

@@ -10,6 +10,6 @@
     <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="Infrastructure.Mapping.AutoMapper" Version="2.0.0" />
     <PackageReference Include="Infrastructure.Disposable" Version="1.0.1" />
-    <PackageReference Include="Infrastructure.EntityFramework" Version="1.0.4" />
+    <PackageReference Include="Infrastructure.EntityFramework" Version="1.1.0" />
   </ItemGroup>
 </Project>

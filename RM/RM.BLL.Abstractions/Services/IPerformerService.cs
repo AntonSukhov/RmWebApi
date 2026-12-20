@@ -33,6 +33,13 @@ namespace RM.BLL.Abstractions.Services
         Task<Guid> CreateAsync(PerformerCreationModel performerCreationModel);
 
         /// <summary>
+        /// Обновляет исполнителя договоров.
+        /// </summary>
+        /// <param name="performerUpdationModel">Модель обновления исполнителя договоров.</param>
+        /// <returns/>
+        Task UpdateAsync(PerformerUpdationModel performerUpdationModel);
+
+        /// <summary>
         /// Удаляет исполнителя договоров по ИД.
         /// </summary>
         /// <param name="performerId">ИД исполнителя договоров.</param>
