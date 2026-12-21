@@ -31,6 +31,15 @@ public class ContractGpdRepository : DisposableBase, IContractGpdRepository
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyCollection<ContractGpdEntity>> GetAllAsync(
+        PageOptionsModel? pageOptions = null)
+    {
+        return await _dbContext.ContractGpds.AsNoTracking()
+                                            .OrderBy(c => c.Id)
+                                            .ToListAsync(pageOptions);
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyCollection<ContractGpdEntity>> GetByPerformerIdAsync(
         Guid performerId,
         PageOptionsModel? pageOptions = null)

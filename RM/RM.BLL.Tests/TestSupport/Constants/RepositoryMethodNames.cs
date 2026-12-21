@@ -51,6 +51,11 @@ public static class RepositoryMethodNames
     public static class ContractGpdRepository
     {
         /// <summary>
+        /// Имя метода <see cref="IContractGpdRepository.GetAllAsync"/>.
+        /// </summary>
+        public const string GetAllAsync = $"{nameof(IContractGpdRepository)}.{nameof(IContractGpdRepository.GetAllAsync)}";
+
+        /// <summary>
         /// Имя метода <see cref="IContractGpdRepository.GetByPerformerIdAsync"/>.
         /// </summary>
         public const string GetByPerformerIdAsync = $"{nameof(IContractGpdRepository)}.{nameof(IContractGpdRepository.GetByPerformerIdAsync)}";

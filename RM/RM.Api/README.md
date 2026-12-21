@@ -207,6 +207,18 @@ try
 
     Console.WriteLine($"Created work type with ID: {workTypeId}");
 
+    // Get all GPD contracts with pagination
+    var allContracts = await contractGpdService.GetAllAsync(new PageOptionsRequest
+    {
+        PageNumber = 1,
+        PageSize = 10
+    });
+
+    foreach (var contract in allContracts)
+    {
+        Console.WriteLine($"Contract: {contract.Number}, performer: {contract.PerformerId}, signed: {contract.SigningDate:d}, sum: {contract.PaymentSum}");
+    }
+
     // Get GPD contracts of a specific performer with pagination
     var contracts = await contractGpdService.GetByPerformerIdAsync(performerId, new PageOptionsRequest
     {
@@ -426,7 +438,11 @@ The main types provided by this library are:
       <td>Deletes a contract performer by ID</td>
     </tr>
     <tr>
-      <td rowspan="1"><code>ContractGpdService</code></td>
+      <td rowspan="2"><code>ContractGpdService</code></td>
+      <td><code>GetAllAsync</code></td>
+      <td>Gets all GPD contracts with pagination</td>
+    </tr>
+    <tr>
       <td><code>GetByPerformerIdAsync</code></td>
       <td>Gets GPD contracts of a specific performer with pagination</td>
     </tr>
@@ -511,6 +527,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.6.0** | `netstandard2.0` | Added `IContractGpdService.GetAllAsync(PageOptionsRequest, CancellationToken?)` — gets all GPD contracts with pagination (`GET /api/contract-gpd/all`). No breaking changes. |
 | **2.5.0** | `netstandard2.0` | Added `IContractGpdService.GetByPerformerIdAsync(Guid, PageOptionsRequest, CancellationToken?)` — gets GPD contracts of a specific performer with pagination (`GET /api/contract-gpd/performer/{performerId}`). Added `ContractGpdResponse` DTO. `AddRmWebApi()` now also registers `IContractGpdService`. No breaking changes. |
 | **2.4.0** | `netstandard2.0` | Added `IPerformerService.UpdateAsync(PerformerUpdationRequest, CancellationToken?)` — updates a contract performer (`PUT /api/performer`, the performer's ID is part of the request body). Added `PerformerUpdationRequest` DTO. No breaking changes. |
 | **2.3.1** | `netstandard2.0` | Fixed `PerformerResponse.PassportBirthDate`/`PassportIssueDate` mapping: calendar dates (no time part) are now taken as-is instead of `.UtcDateTime`, which shifted the date one day back for clients in time zones ahead of UTC. Updated `System.Text.Json` to 11.0.1 and `Microsoft.Extensions.Http` to 11.0.1 (fixes known vulnerabilities in 11.0.0). Public API unchanged. |

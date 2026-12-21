@@ -45,6 +45,25 @@ public class ContractGpdController : ControllerBase
     }
 
     /// <summary>
+    /// Предоставляет все договоры ГПД.
+    /// </summary>
+    /// <param name="pageOptions">Настройки страницы.</param>
+    /// <returns>Договоры ГПД.</returns>
+    [HttpGet("all")]
+    [SwaggerOperation(OperationId = "GetContractGpdsAsync")]
+    public async Task<IReadOnlyList<ContractGpdResponse>> GetAllAsync(
+        [FromQuery] PageOptionsRequest pageOptions)
+    {
+        var pageOptionsModel = _pageOptionsApiMappers.ToPageOptionsModel.Map(pageOptions);
+
+        var contractGpds = await _contractGpdService.GetAllAsync(pageOptionsModel);
+
+        var result = contractGpds?.Select(_contractGpdApiMappers.ToContractGpdResponse.Map).ToList() ?? [];
+
+        return result;
+    }
+
+    /// <summary>
     /// Предоставляет договоры ГПД указанного исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД исполнителя договоров.</param>

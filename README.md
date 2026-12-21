@@ -443,9 +443,10 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 
 | Method | Route | Description |
 |---|---|---|
+| `GET` | `/api/contract-gpd/all` | Get all GPD contracts (paginated via `PageOptionsRequest`) |
 | `GET` | `/api/contract-gpd/performer/{performerId:guid}` | Get GPD contracts of a specific performer (paginated via `PageOptionsRequest`) |
 
-> 💡 Only reading is supported so far (no CRUD). If the performer has no contracts, an empty list **200** is returned; the performer's existence is not checked. Invalid paging options (`PageNumber` < 1, `PageSize` outside 1–1000) return **422 Unprocessable Entity**.
+> 💡 Only reading is supported so far (no CRUD). If there are no contracts (or the performer has none), an empty list **200** is returned; the performer's existence is not checked. Invalid paging options (`PageNumber` < 1, `PageSize` outside 1–1000) return **422 Unprocessable Entity**.
 
 ---
 

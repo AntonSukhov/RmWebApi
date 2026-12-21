@@ -5,6 +5,64 @@
     "version": "v1"
   },
   "paths": {
+    "/api/contract-gpd/all": {
+      "get": {
+        "tags": [
+          "ContractGpds"
+        ],
+        "summary": "Предоставляет все договоры ГПД.",
+        "operationId": "GetContractGpdsAsync",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contract-gpd/performer/{performerId}": {
       "get": {
         "tags": [

@@ -33,6 +33,23 @@ public class ContractGpdService : IContractGpdService
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyCollection<ContractGpdResponse>> GetAllAsync(
+        PageOptionsRequest pageOptions,
+        CancellationToken? cancellationToken = null)
+    {
+        if (pageOptions is null)
+            throw new ArgumentNullException(nameof(pageOptions));
+
+        var cancellationTokenLocal = cancellationToken ?? CancellationToken.None;
+        var contractGpds = await _rmWebApiClient.GetContractGpdsAsync(
+            pageOptions.PageNumber,
+            pageOptions.PageSize,
+            cancellationTokenLocal) ?? Enumerable.Empty<GeneratedApiClients.ContractGpdResponse>();
+
+        return contractGpds.Select(cg => cg.ToContractGpdResponse()).ToArray();
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyCollection<ContractGpdResponse>> GetByPerformerIdAsync(
         Guid performerId,
         PageOptionsRequest pageOptions,

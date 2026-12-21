@@ -13,6 +13,16 @@ namespace RM.Api.Services;
 public interface IContractGpdService
 {
     /// <summary>
+    /// Предоставляет все договоры ГПД с пагинацией.
+    /// </summary>
+    /// <param name="pageOptions">Настройки пагинации.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>Коллекция договоров ГПД.</returns>
+    Task<IReadOnlyCollection<ContractGpdResponse>> GetAllAsync(
+        PageOptionsRequest pageOptions,
+        CancellationToken? cancellationToken = null);
+
+    /// <summary>
     /// Предоставляет договоры ГПД указанного исполнителя договоров с пагинацией.
     /// </summary>
     /// <param name="performerId">ИД исполнителя договоров.</param>

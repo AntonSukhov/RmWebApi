@@ -12,6 +12,14 @@ namespace RM.DAL.Abstractions.Repositories;
 public interface IContractGpdRepository: IDisposable, IAsyncDisposable
 {
     /// <summary>
+    /// Предоставляет все договоры ГПД.
+    /// </summary>
+    /// <param name="pageOptions">Настройки страницы.</param>
+    /// <returns>Договоры ГПД.</returns>
+    Task<IReadOnlyCollection<ContractGpdEntity>> GetAllAsync(
+        PageOptionsModel? pageOptions = null);
+
+    /// <summary>
     /// Предоставляет договоры ГПД указанного исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД исполнителя договоров.</param>

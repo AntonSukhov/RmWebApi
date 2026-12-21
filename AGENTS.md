@@ -274,6 +274,7 @@ RM.BLL.Tests/
 │   │   ├── PerformerServiceFixture.cs
 │   │   └── PerformerModelEqualityComparer.cs
 │   └── ContractGpdService/
+│       ├── GetAllAsync/
 │       ├── GetByPerformerIdAsync/
 │       ├── ContractGpdServiceFixture.cs
 │       └── ContractGpdModelEqualityComparer.cs
@@ -530,7 +531,7 @@ document-фильтр.
 
 ### Публикация NuGet-пакетов
 
-Клиентская библиотека **RM.Api** (v2.5.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
+Клиентская библиотека **RM.Api** (v2.6.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
 
 | Пакет | ID | Зависимости в nuspec |
 |-------|----|----------------------|
@@ -555,7 +556,8 @@ API пакета** — внешние потребители использую�
 Все четыре сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
 `GetAllAsync`, `GetByIdAsync`, `CreateAsync` (возвращает `Guid` созданного исполнителя,
 с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`.
-`IContractGpdService` поддерживает `GetByPerformerIdAsync` (список договоров ГПД
+`IContractGpdService` поддерживает `GetAllAsync` (список всех договоров ГПД
+с пагинацией, с версии `RM.Api` 2.6.0) и `GetByPerformerIdAsync` (список договоров ГПД
 исполнителя с пагинацией, с версии `RM.Api` 2.5.0).
 
 **System.Text.Json** добавлен как явная зависимость, потому что на .NET Standard 2.0 этот пакет не включён в платформу — он необходим сгенерированному клиенту для сериализации/десериализации JSON.
@@ -641,7 +643,8 @@ API пакета** — внешние потребители использую�
 - `PaymentDate` (DateOnly?) — дата платежа
 - `Place` (string) — место договора
 - `OriginalReceived` (bool) — признак получения оригинала
-- Пока поддерживается только чтение: список договоров исполнителя с пагинацией
+- Пока поддерживается только чтение: список всех договоров с пагинацией
+  (`GET /api/contract-gpd/all`) и список договоров исполнителя с пагинацией
   (`GET /api/contract-gpd/performer/{performerId:guid}`); CRUD-операции не реализованы
 
 ### CRUD операции
@@ -671,6 +674,7 @@ API пакета** — внешние потребители использую�
 > ошибки возвращаются как `422 Unprocessable Entity`.
 
 #### ContractGpd (`api/contract-gpd`)
+- `GET /api/contract-gpd/all` — получить список всех договоров ГПД (с пагинацией через `PageOptionsRequest`); если договоров нет — пустой список `200`
 - `GET /api/contract-gpd/performer/{performerId:guid}` — получить список договоров ГПД
   исполнителя (с пагинацией через `PageOptionsRequest`); если у исполнителя нет
   договоров — пустой список `200`; существование исполнителя не проверяется

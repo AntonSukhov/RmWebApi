@@ -11,6 +11,13 @@ namespace RM.BLL.Abstractions.Services;
 public interface IContractGpdService: IDisposable, IAsyncDisposable
 {
     /// <summary>
+    /// Предоставляет все договоры ГПД.
+    /// </summary>
+    /// <param name="pageOptions">Настройки страницы.</param>
+    /// <returns>Договоры ГПД.</returns>
+    Task<IReadOnlyCollection<ContractGpdModel>> GetAllAsync(PageOptionsModel? pageOptions = null);
+
+    /// <summary>
     /// Предоставляет договоры ГПД указанного исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД исполнителя договоров.</param>

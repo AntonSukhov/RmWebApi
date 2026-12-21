@@ -46,6 +46,26 @@ public class ContractGpdService : DisposableBase, IContractGpdService
     }
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyCollection<ContractGpdModel>> GetAllAsync(PageOptionsModel? pageOptions = null)
+    {
+        Infrastructure.Shared.Models.PageOptionsModel? pageOptionsLocal = null;
+
+        if (pageOptions != null)
+        {
+            await _pageOptionsValidator.ValidateAndThrowAsync(pageOptions);
+
+            pageOptionsLocal = _pageOptionsBllMappers.ToPageOptionsModel.Map(pageOptions);
+        }
+
+        var contractGpds = await _contractGpdRepository.GetAllAsync(pageOptionsLocal);
+
+        var results = contractGpds.Select(_contractGpdBllMappers.ToContractGpdModel.Map)
+                               .ToList();
+
+        return results;
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyCollection<ContractGpdModel>> GetByPerformerIdAsync(
         Guid performerId,
         PageOptionsModel? pageOptions = null)
