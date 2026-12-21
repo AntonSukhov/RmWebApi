@@ -46,6 +46,17 @@ public static class RepositoryMethodNames
     }
 
     /// <summary>
+    /// Константы для методов репозитория <see cref="IContractGpdRepository"/>.
+    /// </summary>
+    public static class ContractGpdRepository
+    {
+        /// <summary>
+        /// Имя метода <see cref="IContractGpdRepository.GetByPerformerIdAsync"/>.
+        /// </summary>
+        public const string GetByPerformerIdAsync = $"{nameof(IContractGpdRepository)}.{nameof(IContractGpdRepository.GetByPerformerIdAsync)}";
+    }
+
+    /// <summary>
     /// Константы для методов репозитория <see cref="IPerformerRepository"/>.
     /// </summary>
     public static class PerformerRepository

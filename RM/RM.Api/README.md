@@ -1,6 +1,6 @@
 # 📦 RM.Api
 
-> A client library for interacting with **RM Web API**. Provides typed HTTP clients for working with work types, work units, contract performers, and other modules.
+> A client library for interacting with **RM Web API**. Provides typed HTTP clients for working with work types, work units, contract performers, and GPD contracts.
 
 ---
 
@@ -23,7 +23,7 @@
 
 [](#about)
 
-The RM.Api package provides a comprehensive set of tools for interacting with the RM Web API. It offers a clean and modern API for handling work types, work units, and contract performers through typed HTTP clients.
+The RM.Api package provides a comprehensive set of tools for interacting with the RM Web API. It offers a clean and modern API for handling work types, work units, contract performers, and GPD contracts through typed HTTP clients.
 
 The package targets **.NET Standard 2.0**, so it is usable from **.NET Framework 4.6.1+** (including **4.8**), **.NET Core 2.0+** and **.NET 5+** applications.
 
@@ -56,7 +56,7 @@ The package brings `Microsoft.Extensions.Http` and `System.Text.Json` as its onl
 
 [](#using-the-api-service-classes)
 
-The `WorkTypeService`, `WorkUnitService`, and `PerformerService` classes are used to interact with the RM Web API endpoints. They encapsulate:
+The `WorkTypeService`, `WorkUnitService`, `PerformerService`, and `ContractGpdService` classes are used to interact with the RM Web API endpoints. They encapsulate:
 
 | Feature | Description |
 |---------|-------------|
@@ -94,10 +94,11 @@ services.AddHttpClient("RmWebApi", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-// 2. Register the services (AddRmWebApi covers WorkType, WorkUnit and Performer).
+// 2. Register the services (AddRmWebApi covers WorkType, WorkUnit, Performer and ContractGpd).
 services.AddScoped<IWorkTypeService, WorkTypeService>();
 services.AddScoped<IWorkUnitService, WorkUnitService>();
 services.AddScoped<IPerformerService, PerformerService>();
+services.AddScoped<IContractGpdService, ContractGpdService>();
 
 var serviceProvider = services.BuildServiceProvider();
 
@@ -106,6 +107,7 @@ using var scope = serviceProvider.CreateScope();
 var workTypeService = scope.ServiceProvider.GetRequiredService<IWorkTypeService>();
 var workUnitService = scope.ServiceProvider.GetRequiredService<IWorkUnitService>();
 var performerService = scope.ServiceProvider.GetRequiredService<IPerformerService>();
+var contractGpdService = scope.ServiceProvider.GetRequiredService<IContractGpdService>();
 
 // 4. Execute operations
 try
@@ -204,6 +206,18 @@ try
     });
 
     Console.WriteLine($"Created work type with ID: {workTypeId}");
+
+    // Get GPD contracts of a specific performer with pagination
+    var contracts = await contractGpdService.GetByPerformerIdAsync(performerId, new PageOptionsRequest
+    {
+        PageNumber = 1,
+        PageSize = 10
+    });
+
+    foreach (var contract in contracts)
+    {
+        Console.WriteLine($"Contract: {contract.Number}, signed: {contract.SigningDate:d}, sum: {contract.PaymentSum}");
+    }
 }
 catch (Exception ex)
 {
@@ -221,12 +235,12 @@ catch (Exception ex)
 
 [](#example-for-web-applications-aspnet-core)
 
-`AddRmWebApi` registers the named `HttpClient` and all three services: `IWorkTypeService`, `IWorkUnitService` and `IPerformerService`. Only the base address must be configured explicitly:
+`AddRmWebApi` registers the named `HttpClient` and all four services: `IWorkTypeService`, `IWorkUnitService`, `IPerformerService` and `IContractGpdService`. Only the base address must be configured explicitly:
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// Registers HttpClient "RmWebApi" + IWorkTypeService + IWorkUnitService + IPerformerService (Scoped by default).
+// Registers HttpClient "RmWebApi" + IWorkTypeService + IWorkUnitService + IPerformerService + IContractGpdService (Scoped by default).
 builder.Services.AddRmWebApi();
 
 // Base address is not set by the library — configure the named client.
@@ -346,6 +360,8 @@ The main types provided by this library are:
 | `RM.Api.Services.WorkUnitService` | Implementation for work units |
 | `RM.Api.Services.IPerformerService` | Interface for performer operations |
 | `RM.Api.Services.PerformerService` | Implementation for performers |
+| `RM.Api.Services.IContractGpdService` | Interface for GPD contract operations |
+| `RM.Api.Services.ContractGpdService` | Implementation for GPD contracts |
 
 #### 📋 Service Methods
 
@@ -409,12 +425,17 @@ The main types provided by this library are:
       <td><code>DeleteAsync</code></td>
       <td>Deletes a contract performer by ID</td>
     </tr>
+    <tr>
+      <td rowspan="1"><code>ContractGpdService</code></td>
+      <td><code>GetByPerformerIdAsync</code></td>
+      <td>Gets GPD contracts of a specific performer with pagination</td>
+    </tr>
   </tbody>
 </table>
 
-> 💡 **Note:** All methods accept an optional `CancellationToken?` parameter. For detailed signatures and XML documentation, see the corresponding interfaces (`IWorkTypeService`, `IWorkUnitService`, `IPerformerService`) in your IDE.
+> 💡 **Note:** All methods accept an optional `CancellationToken?` parameter. For detailed signatures and XML documentation, see the corresponding interfaces (`IWorkTypeService`, `IWorkUnitService`, `IPerformerService`, `IContractGpdService`) in your IDE.
 
-> ⚠️ **DI registration:** `AddRmWebApi()` registers `IWorkTypeService`, `IWorkUnitService` and `IPerformerService`. It does **not** set the `HttpClient` base address — see [ASP.NET Core example](#example-for-web-applications-aspnet-core).
+> ⚠️ **DI registration:** `AddRmWebApi()` registers `IWorkTypeService`, `IWorkUnitService`, `IPerformerService` and `IContractGpdService`. It does **not** set the `HttpClient` base address — see [ASP.NET Core example](#example-for-web-applications-aspnet-core).
 
 ### 📥 Requests
 
@@ -433,6 +454,7 @@ The main types provided by this library are:
 | `RM.Api.DTOs.Responses.WorkTypeResponse` | Work type response DTO |
 | `RM.Api.DTOs.Responses.WorkUnitResponse` | Work unit response DTO |
 | `RM.Api.DTOs.Responses.PerformerResponse` | Performer response DTO |
+| `RM.Api.DTOs.Responses.ContractGpdResponse` | GPD contract response DTO |
 
 ### 🎚 Enums
 
@@ -448,7 +470,7 @@ The following types are part of the assembly but **not** of its public API — t
 |------|------|
 | `RM.Api.GeneratedApiClients.RmWebApiClient` | NSwag-generated HTTP client wrapped by the services |
 | `RM.Api.GeneratedApiClients.*` | Generated request/response models |
-| `RM.Api.Mapping.Extensions.WorkTypeMapper`, `WorkUnitMapper`, `PerformerMapper` | Converters between generated models and DTOs |
+| `RM.Api.Mapping.Extensions.WorkTypeMapper`, `WorkUnitMapper`, `PerformerMapper`, `ContractGpdMapper` | Converters between generated models and DTOs |
 | `RM.Api.Constants.ApiClientConstants` | Named client `"RmWebApi"` and default timeout |
 
 > 💡 Because the generated models are internal, the public surface stays limited to service interfaces and DTOs, and the client can be regenerated or replaced without breaking consumers.
@@ -489,6 +511,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.5.0** | `netstandard2.0` | Added `IContractGpdService.GetByPerformerIdAsync(Guid, PageOptionsRequest, CancellationToken?)` — gets GPD contracts of a specific performer with pagination (`GET /api/contract-gpd/performer/{performerId}`). Added `ContractGpdResponse` DTO. `AddRmWebApi()` now also registers `IContractGpdService`. No breaking changes. |
 | **2.4.0** | `netstandard2.0` | Added `IPerformerService.UpdateAsync(PerformerUpdationRequest, CancellationToken?)` — updates a contract performer (`PUT /api/performer`, the performer's ID is part of the request body). Added `PerformerUpdationRequest` DTO. No breaking changes. |
 | **2.3.1** | `netstandard2.0` | Fixed `PerformerResponse.PassportBirthDate`/`PassportIssueDate` mapping: calendar dates (no time part) are now taken as-is instead of `.UtcDateTime`, which shifted the date one day back for clients in time zones ahead of UTC. Updated `System.Text.Json` to 11.0.1 and `Microsoft.Extensions.Http` to 11.0.1 (fixes known vulnerabilities in 11.0.0). Public API unchanged. |
 | **2.3.0** | `netstandard2.0` | Added `IPerformerService.CreateAsync(PerformerCreationRequest, CancellationToken?)` — creates a contract performer (`POST /api/performer`) and returns its `Guid`. `AddRmWebApi()` now also registers `IPerformerService`. No breaking changes. |

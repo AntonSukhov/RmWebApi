@@ -5,6 +5,74 @@
     "version": "v1"
   },
   "paths": {
+    "/api/contract-gpd/performer/{performerId}": {
+      "get": {
+        "tags": [
+          "ContractGpds"
+        ],
+        "summary": "Предоставляет договоры ГПД указанного исполнителя договоров.",
+        "operationId": "GetContractGpdsByPerformerAsync",
+        "parameters": [
+          {
+            "name": "performerId",
+            "in": "path",
+            "description": "ИД исполнителя договоров.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContractGpdResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/performer/all": {
       "get": {
         "tags": [
@@ -513,6 +581,118 @@
   },
   "components": {
     "schemas": {
+      "ContractGpdResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "signingDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "holdingDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "proxyDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentSum": {
+            "type": "number",
+            "format": "double"
+          },
+          "performerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shopId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "confidant": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyInnAndKpp": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyAccountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyAccountBank": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyCorrespondentAccountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyBik": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyOgrn": {
+            "type": "string",
+            "nullable": true
+          },
+          "contractGpdId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "shopAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "place": {
+            "type": "string",
+            "nullable": true
+          },
+          "originalReceived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "GenderEnum": {
         "enum": [
           0,
@@ -525,44 +705,10 @@
           "Female"
         ]
       },
-      "PerformerResponse": {
-        "required": [
-          "creator",
-          "name",
-          "passportBirthPlace",
-          "passportDepartmentCode",
-          "passportIssuePlace",
-          "passportNumber",
-          "passportRegistrationPlace",
-          "passportSeries",
-          "patronymic",
-          "snils",
-          "surname"
-        ],
+      "PerformerCreationRequest": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "entityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "createDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "editDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
           "creator": {
-            "type": "string",
-            "nullable": true
-          },
-          "editor": {
             "type": "string",
             "nullable": true
           },
@@ -624,10 +770,31 @@
         },
         "additionalProperties": false
       },
-      "PerformerCreationRequest": {
+      "PerformerResponse": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "editDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "creator": {
+            "type": "string",
+            "nullable": true
+          },
+          "editor": {
             "type": "string",
             "nullable": true
           },
@@ -826,6 +993,9 @@
     }
   },
   "tags": [
+    {
+      "name": "ContractGpds"
+    },
     {
       "name": "Performers"
     },

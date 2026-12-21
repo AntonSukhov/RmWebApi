@@ -28,6 +28,12 @@ public abstract class ContractGpdDbContextBase : DbContextBase
     public DbSet<PerformerEntity> Performers { get; set; }
 
     /// <summary>
+    /// Получает или задает договоры ГПД.
+    /// </summary>
+    /// <value>Договоры ГПД.</value>
+    public DbSet<ContractGpdEntity> ContractGpds { get; set; }
+
+    /// <summary>
     /// Инициализирует экземпляр <see cref="ContractGpdDbContextBase"/>.
     /// </summary>
     /// <param name="options">Опции контекста работы с базой данных договоров ГПД.</param>

@@ -49,6 +49,14 @@ public static class ServiceCollectionExtensions
 
         services.Add(serviceDescriptor);
 
+        serviceDescriptor = new ServiceDescriptor(
+            typeof(IContractGpdService),
+            typeof(ContractGpdService),
+            serviceLifetime
+        );
+
+        services.Add(serviceDescriptor);
+
         return services;
     }
 }

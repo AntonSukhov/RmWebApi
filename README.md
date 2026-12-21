@@ -1,6 +1,6 @@
 # RM WebApi
 
-ASP.NET Core Web API application (.NET 10) for managing **work types** (WorkType), **work units** (WorkUnit) and **contract performers** (Performer).
+ASP.NET Core Web API application (.NET 10) for managing **work types** (WorkType), **work units** (WorkUnit), **contract performers** (Performer) and **GPD contracts** (ContractGpd).
 
 ---
 
@@ -77,12 +77,12 @@ flowchart TB
 |---|---|---|
 | `RM.WebApi` | Presentation | Controllers, Startup, DI registrations, Swagger, error-handling middleware (BLL exceptions → HTTP status codes: 400/404/409/500) |
 | `RM.Api` | Presentation (client) | Request/Response DTOs, generated NSwag client |
-| `RM.BLL` | Business Logic | Services (`WorkType`, `WorkUnit`, `Performer`), FluentValidation validators, AutoMapper profiles |
-| `RM.BLL.Abstractions` | Business Logic | Service interfaces, models (`PerformerModel`, `PageOptionsModel`), validator interfaces |
+| `RM.BLL` | Business Logic | Services (`WorkType`, `WorkUnit`, `Performer`, `ContractGpd`), FluentValidation validators, AutoMapper profiles |
+| `RM.BLL.Abstractions` | Business Logic | Service interfaces, models (`PerformerModel`, `ContractGpdModel`, `PageOptionsModel`), validator interfaces |
 | `RM.DAL` | Data Access | Base `ContractGpdDbContextBase`, base repository implementations |
 | `RM.DAL.MsSql` | Data Access | Concrete EF Core DbContext for MS SQL Server |
 | `RM.DAL.PostgreSql` | Data Access | Concrete EF Core DbContext for PostgreSQL |
-| `RM.DAL.Abstractions` | Data Access | Entities (`WorkTypeEntity`, `WorkUnitEntity`, `PerformerEntity`), repository interfaces |
+| `RM.DAL.Abstractions` | Data Access | Entities (`WorkTypeEntity`, `WorkUnitEntity`, `PerformerEntity`, `ContractGpdEntity`), repository interfaces |
 | `RM.Common` | Shared | Constants (`DatabaseConstants`, `ApiConstants`), helpers |
 | `RM.BLL.Tests` | Tests | xUnit tests for BLL with mocks (Moq) |
 
@@ -306,11 +306,15 @@ The `DbContracts` database (PostgreSQL / MS SQL):
 ```mermaid
 erDiagram
     WORK_UNITS ||--o{ WORK_TYPES : "FK_WorkTypes_WorkUnits"
+    PERFORMERS ||--o{ CONTRACT_GPDS : "FK_ContractGpds_Performers (ON DELETE CASCADE)"
+    CONTRACT_GPDS ||--o{ CONTRACT_GPD_WORKS : "FK_ContractGpdWorks_ContractGpds"
+    WORK_TYPES ||--o{ CONTRACT_GPD_WORKS : "FK_ContractGpdWorks_WorkTypes"
+    CONTRACT_GPDS ||--o{ CONTRACT_GPDS : "FK_ContractGpds_ContractGpds (self)"
     PERFORMERS {
         uuid Id PK
         uuid EntityId
         timestamptz CreateDate
-        timestamptz EditDate "nullable"
+        timestamptz EditDate
         varchar Creator
         varchar Editor
         varchar Snils
@@ -337,12 +341,48 @@ erDiagram
         varchar Name "max 200"
         smallint WorkUnitId FK "nullable"
     }
+    CONTRACT_GPDS {
+        uuid Id PK
+        varchar Number "max 100"
+        date SigningDate
+        date HoldingDate "nullable"
+        date ProxyDate
+        numeric PaymentSum
+        uuid PerformerId FK
+        int ShopId
+        varchar ShopName "max 250, nullable"
+        varchar ShopAddress "max 300"
+        varchar Confidant "max 100, nullable"
+        int CompanyId
+        varchar CompanyName "max 250"
+        varchar CompanyAddress "max 250"
+        varchar CompanyInnAndKpp "max 22, nullable"
+        char CompanyAccountNumber "20, nullable"
+        varchar CompanyAccountBank "max 100, nullable"
+        char CompanyCorrespondentAccountNumber "20, nullable"
+        char CompanyBik "9, nullable"
+        varchar CompanyOgrn "max 13, nullable"
+        uuid ContractGpdId FK "self, nullable"
+        date StartDate
+        date EndDate
+        date PaymentDate "nullable"
+        varchar Place "max 100"
+        bool OriginalReceived
+    }
+    CONTRACT_GPD_WORKS {
+        uuid Id PK
+        smallint Count
+        uuid ContractGpdId FK
+        uuid WorkTypeId FK
+    }
 ```
 
 **Relationships:**
 
 - `WorkUnits` (1) ──< `WorkTypes` (M): one work unit is used by many work types; `WorkTypes.WorkUnitId` can be `NULL`.
-- `Performers` — a standalone entity (contract performers).
+- `Performers` (1) ──< `ContractGpds` (M): one performer can have many GPD contracts (up to 115 in the data), so the list endpoint is paginated; `ON DELETE CASCADE`.
+- `ContractGpds` (1) ──< `ContractGpdWorks` (M) >── (1) `WorkTypes`: works of a GPD contract; `ContractGpdWorks` is not used by the application yet (no entity).
+- `ContractGpds` ──< `ContractGpds` (self-FK `ContractGpdId`, nullable): a contract can reference a related contract.
 
 ---
 
@@ -398,6 +438,14 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 | `DELETE` | `/api/performer/{performerId:guid}` | Delete a contract performer |
 
 > 💡 The `POST` payload is validated by `PerformerCreationModelValidator`, and the `PUT` payload by `PerformerUpdationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
+
+### ContractGpd — `api/contract-gpd`
+
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/api/contract-gpd/performer/{performerId:guid}` | Get GPD contracts of a specific performer (paginated via `PageOptionsRequest`) |
+
+> 💡 Only reading is supported so far (no CRUD). If the performer has no contracts, an empty list **200** is returned; the performer's existence is not checked. Invalid paging options (`PageNumber` < 1, `PageSize` outside 1–1000) return **422 Unprocessable Entity**.
 
 ---
 

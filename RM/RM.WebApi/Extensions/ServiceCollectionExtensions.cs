@@ -82,6 +82,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkUnitRepository, WorkUnitRepository>();
         services.AddScoped<IWorkTypeRepository, WorkTypeRepository>();
         services.AddScoped<IPerformerRepository, PerformerRepository>();
+        services.AddScoped<IContractGpdRepository, ContractGpdRepository>();
 
         return services;
     }
@@ -96,6 +97,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkUnitService, WorkUnitService>();
         services.AddScoped<IWorkTypeService, WorkTypeService>();
         services.AddScoped<IPerformerService, PerformerService>();
+        services.AddScoped<IContractGpdService, ContractGpdService>();
 
         return services;
     }
@@ -151,6 +153,8 @@ public static class ServiceCollectionExtensions
          services.AddSingleton<IPageOptionsBllMappers, PageOptionsBllMappers>();
          services.AddSingleton<IPerformerApiMappers, PerformerApiMappers>();
          services.AddSingleton<IPerformerBllMappers, PerformerBllMappers>();
+         services.AddSingleton<IContractGpdApiMappers, ContractGpdApiMappers>();
+         services.AddSingleton<IContractGpdBllMappers, ContractGpdBllMappers>();
 
          return services;
     }

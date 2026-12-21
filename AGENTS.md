@@ -2,7 +2,7 @@
 
 ## Обзор проекта
 
-**RM** — это ASP.NET Core Web API-приложение (.NET 10) для управления **видами работ** (WorkType), **единицами работ** (WorkUnit) и **исполнителями договоров** (Performer). Приложение реализует CRUD-операции с сущностями и предоставляет REST API с пагинацией и валидацией.
+**RM** — это ASP.NET Core Web API-приложение (.NET 10) для управления **видами работ** (WorkType), **единицами работ** (WorkUnit), **исполнителями договоров** (Performer) и **договорами ГПД** (ContractGpd). Приложение реализует CRUD-операции с сущностями и предоставляет REST API с пагинацией и валидацией.
 
 Проект построен по слоистой архитектуре (Clean Architecture) с чётким разделением на уровни:
 - **API-слой** (WebApi + Api)
@@ -13,7 +13,7 @@
 
 Проект поддерживает **два бэкенд-хранилища**: MS SQL Server и PostgreSQL. Выбор СУБД определяется конфигурацией (`DataStorageType`).
 
-**Стадия развития:** проект находится на начальном этапе. Архитектура закладывалась с расчётом на расширение — в будущем будут добавляться новые контроллеры, сущности и домены. Реализованы базовые функционалы для WorkType, WorkUnit и Performer.
+**Стадия развития:** проект находится на начальном этапе. Архитектура закладывалась с расчётом на расширение — в будущем будут добавляться новые контроллеры, сущности и домены. Реализованы базовые функционалы для WorkType, WorkUnit, Performer и договоров ГПД (список договоров по исполнителю).
 
 ---
 
@@ -55,7 +55,7 @@
 RM/
 ├── RM.sln                          # Решение (10 проектов)
 ├── RM.WebApi/                      # Главный веб-проект (ASP.NET Core 10)
-│   ├── Controllers/                # REST-контроллеры (WorkType, WorkUnit, Performer)
+│   ├── Controllers/                # REST-контроллеры (WorkType, WorkUnit, Performer, ContractGpd)
 │   ├── Extensions/                 # Регистрация сервисов (DI)
 │   ├── Filters/                    # Document-фильтры Swagger (EnumNamesDocumentFilter)
 │   ├── Mapping/                    # AutoMapper-профили и кастомные мапперы API
@@ -79,13 +79,13 @@ RM/
 │   ├── nswag.json                  # Конфигурация NSwag
 │   └── OpenApiSpecs/               # OpenAPI spec (RmWebApi.v1.json)
 ├── RM.BLL/                         # Бизнес-логика
-│   ├── Services/                   # Реализации сервисов (WorkType, WorkUnit, Performer)
+│   ├── Services/                   # Реализации сервисов (WorkType, WorkUnit, Performer, ContractGpd)
 │   ├── Validators/                 # FluentValidation валидаторы
 │   ├── Mapping/                    # AutoMapper-профили BLL
 │   ├── Exceptions/                 # Кастомные исключения (Conflict, DataNotFound)
 │   └── Extensions/                 # Расширения BLL
 ├── RM.BLL.Abstractions/            # Интерфейсы BLL
-│   ├── Services/                   # IWorkTypeService, IWorkUnitService, IPerformerService
+│   ├── Services/                   # IWorkTypeService, IWorkUnitService, IPerformerService, IContractGpdService
 │   ├── Models/                     # DTO модели (creation/updation/pagination)
 │   ├── Enums/                      # Enum-модели (GenderEnum)
 │   ├── Validators/                 # Интерфейсы валидаторов
@@ -95,8 +95,8 @@ RM/
 │   ├── Repositories/               # Реализации репозиториев
 │   ├── Mapping/                    # AutoMapper-профили DAL
 ├── RM.DAL.Abstractions/            # Интерфейсы DAL
-│   ├── Entities/                   # WorkTypeEntity, WorkUnitEntity, WorkTypeShortEntity, PerformerEntity
-│   └── Repositories/               # IWorkTypeRepository, IWorkUnitRepository, IPerformerRepository
+│   ├── Entities/                   # WorkTypeEntity, WorkUnitEntity, WorkTypeShortEntity, PerformerEntity, ContractGpdEntity
+│   └── Repositories/               # IWorkTypeRepository, IWorkUnitRepository, IPerformerRepository, IContractGpdRepository
 ├── RM.DAL.MsSql/                   # Реализация EF Core для MS SQL Server
 │   └── DbContexts/                 # ContractGpdDbContext (SqlServer)
 ├── RM.DAL.PostgreSql/              # Реализация EF Core для PostgreSQL
@@ -265,14 +265,18 @@ RM.BLL.Tests/
 │   │   ├── DeleteAsync/
 │   │   ├── WorkTypeServiceFixture.cs
 │   │   └── WorkTypeModelEqualityComparer.cs
-│   └── PerformerService/
-│       ├── GetAllAsync/
-│       ├── GetByIdAsync/
-│       ├── CreateAsync/
-│       ├── UpdateAsync/
-│       ├── DeleteAsync/
-│       ├── PerformerServiceFixture.cs
-│       └── PerformerModelEqualityComparer.cs
+│   ├── PerformerService/
+│   │   ├── GetAllAsync/
+│   │   ├── GetByIdAsync/
+│   │   ├── CreateAsync/
+│   │   ├── UpdateAsync/
+│   │   ├── DeleteAsync/
+│   │   ├── PerformerServiceFixture.cs
+│   │   └── PerformerModelEqualityComparer.cs
+│   └── ContractGpdService/
+│       ├── GetByPerformerIdAsync/
+│       ├── ContractGpdServiceFixture.cs
+│       └── ContractGpdModelEqualityComparer.cs
 ├── TestSupport/
 │   └── Constants/
 │       ├── RepositoryMethodNames.cs            # Константы имён методов репозиториев
@@ -456,7 +460,7 @@ RM.WebApi
 
 1. **WebApi** — точка входа. Контроллеры, Startup, DI-регистрация, Swagger, мидлвары.
 2. **Api** — клиентская библиотека с typed HttpClient для потребления этого же API внешними сервисами.
-3. **BLL** — бизнес-логика. Сервисы (WorkTypeService, WorkUnitService, PerformerService), валидаторы (FluentValidation), мапперы.
+3. **BLL** — бизнес-логика. Сервисы (WorkTypeService, WorkUnitService, PerformerService, ContractGpdService), валидаторы (FluentValidation), мапперы.
 4. **DAL.Abstractions** — сущности (WorkTypeEntity, WorkUnitEntity, PerformerEntity) и интерфейсы репозиториев.
 5. **DAL** — базовые DbContext и реализации репозиториев.
 6. **DAL.MsSql / DAL.PostgreSql** — конкретные EF Core DbContext'ы для нужной СУБД.
@@ -526,7 +530,7 @@ document-фильтр.
 
 ### Публикация NuGet-пакетов
 
-Клиентская библиотека **RM.Api** (v2.4.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
+Клиентская библиотека **RM.Api** (v2.5.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
 
 | Пакет | ID | Зависимости в nuspec |
 |-------|----|----------------------|
@@ -546,11 +550,13 @@ dotnet pack RM.Api/RM.Api.csproj -c Release
 **Важно:** `RmWebApiClient` и модели из `GeneratedApiClients/` объявлены как `internal`
 (настройка `typeAccessModifier` в `nswag.json`), поэтому они **не попадают в публичный
 API пакета** — внешние потребители используют только `IWorkTypeService`,
-`IWorkUnitService`, `IPerformerService` и DTO из `RM.Api.DTOs`.
+`IWorkUnitService`, `IPerformerService`, `IContractGpdService` и DTO из `RM.Api.DTOs`.
 
-Все три сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
+Все четыре сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
 `GetAllAsync`, `GetByIdAsync`, `CreateAsync` (возвращает `Guid` созданного исполнителя,
 с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`.
+`IContractGpdService` поддерживает `GetByPerformerIdAsync` (список договоров ГПД
+исполнителя с пагинацией, с версии `RM.Api` 2.5.0).
 
 **System.Text.Json** добавлен как явная зависимость, потому что на .NET Standard 2.0 этот пакет не включён в платформу — он необходим сгенерированному клиенту для сериализации/десериализации JSON.
 
@@ -616,6 +622,28 @@ API пакета** — внешние потребители использую�
 > выполняется в AutoMapper-профилях `RM.WebApi/Mapping/Profiles`.
 > `DateOnly` недоступен в netstandard2.0, поэтому в `RM.Api` он не используется.
 
+### ContractGpd (Договор ГПД)
+- `Id` (Guid) — идентификатор
+- `Number` (string) — номер договора
+- `SigningDate` (DateOnly) — дата подписания (календарная дата, тип `date` в БД)
+- `HoldingDate` (DateOnly?) — дата принятия
+- `ProxyDate` (DateOnly) — дата доверенности
+- `PaymentSum` (decimal) — сумма платежа
+- `PerformerId` (Guid, FK) — ссылка на исполнителя договора (`Performers.Id`, `ON DELETE CASCADE`)
+- `ShopId` (int), `ShopName` (string?), `ShopAddress` (string) — данные магазина
+- `Confidant` (string?) — доверенное лицо
+- `CompanyId` (int), `CompanyName`, `CompanyAddress`, `CompanyInnAndKpp` (string?),
+  `CompanyAccountNumber` (string?), `CompanyAccountBank` (string?),
+  `CompanyCorrespondentAccountNumber` (string?), `CompanyBik` (string?),
+  `CompanyOgrn` (string?) — данные компании
+- `ContractGpdId` (Guid?, self-FK) — ссылка на связанный договор (`ContractGpds.Id`)
+- `StartDate` / `EndDate` (DateOnly) — срок действия договора
+- `PaymentDate` (DateOnly?) — дата платежа
+- `Place` (string) — место договора
+- `OriginalReceived` (bool) — признак получения оригинала
+- Пока поддерживается только чтение: список договоров исполнителя с пагинацией
+  (`GET /api/contract-gpd/performer/{performerId:guid}`); CRUD-операции не реализованы
+
 ### CRUD операции
 #### WorkType (`api/work-type`)
 - `GET /api/work-type/all` — получить список (с пагинацией)
@@ -642,11 +670,16 @@ API пакета** — внешние потребители использую�
 > `PerformerUpdationModelValidator` (см. раздел «Валидация»);
 > ошибки возвращаются как `422 Unprocessable Entity`.
 
+#### ContractGpd (`api/contract-gpd`)
+- `GET /api/contract-gpd/performer/{performerId:guid}` — получить список договоров ГПД
+  исполнителя (с пагинацией через `PageOptionsRequest`); если у исполнителя нет
+  договоров — пустой список `200`; существование исполнителя не проверяется
+
 ---
 
 ## Реальная структура БД (DbContracts)
 
-База данных `DbContracts` на PostgreSQL (`postgresql-container`) содержит 3 основные таблицы:
+База данных `DbContracts` на PostgreSQL (`postgresql-container`) содержит 5 основных таблиц:
 
 ### Таблицы
 
@@ -700,18 +733,65 @@ API пакета** — внешние потребители использую�
 > (MS SQL) и `DateTimeOffset` ↔ `timestamptz` (PostgreSQL), `DateOnly` ↔ `date` —
 > в обоих провайдерах.
 
+#### 4. **ContractGpds** (Договоры ГПД)
+| Столбец | Тип | Описание |
+|---------|-----|----------|
+| `Id` | `uuid` | Первичный ключ (PK) |
+| `Number` | `varchar(100)` | Номер договора |
+| `SigningDate` | `date` | Дата подписания (календарная дата) |
+| `HoldingDate` | `date` | Дата принятия (nullable) |
+| `ProxyDate` | `date` | Дата доверенности |
+| `PaymentSum` | `numeric` | Сумма платежа |
+| `PerformerId` | `uuid` | Внешний ключ (FK) → `Performers.Id`, `ON DELETE CASCADE` |
+| `ShopId` | `integer` | ИД магазина |
+| `ShopName` | `varchar(250)` | Название магазина (nullable) |
+| `ShopAddress` | `varchar(300)` | Адрес магазина |
+| `Confidant` | `varchar(100)` | Доверенное лицо (nullable) |
+| `CompanyId` | `integer` | ИД компании |
+| `CompanyName` | `varchar(250)` | Название компании |
+| `CompanyAddress` | `varchar(250)` | Адрес компании |
+| `CompanyInnAndKpp` | `varchar(22)` | ИНН и КПП компании (nullable) |
+| `CompanyAccountNumber` | `char(20)` | Номер счёта компании (nullable) |
+| `CompanyAccountBank` | `varchar(100)` | Банк компании (nullable) |
+| `CompanyCorrespondentAccountNumber` | `char(20)` | Корр. счёт компании (nullable) |
+| `CompanyBik` | `char(9)` | БИК компании (nullable) |
+| `CompanyOgrn` | `varchar(13)` | ОГРН компании (nullable) |
+| `ContractGpdId` | `uuid` | Self-FK → `ContractGpds.Id` (связанный договор, nullable) |
+| `StartDate` | `date` | Дата начала договора |
+| `EndDate` | `date` | Дата окончания договора |
+| `PaymentDate` | `date` | Дата платежа (nullable) |
+| `Place` | `varchar(100)` | Место договора |
+| `OriginalReceived` | `boolean` | Признак получения оригинала |
+
+#### 5. **ContractGpdWorks** (Работы договоров ГПД)
+| Столбец | Тип | Описание |
+|---------|-----|----------|
+| `Id` | `uuid` | Первичный ключ (PK) |
+| `Count` | `smallint` | Количество |
+| `ContractGpdId` | `uuid` | Внешний ключ (FK) → `ContractGpds.Id` |
+| `WorkTypeId` | `uuid` | Внешний ключ (FK) → `WorkTypes.Id` |
+
+> Таблица `ContractGpdWorks` в приложении пока не используется (сущность не заведена);
+> перечислена для полноты схемы.
+
 ### Схема связей
 ```
 WorkUnits (1) ────< (M) WorkTypes
+Performers (1) ────< (M) ContractGpds
+ContractGpds (1) ────< (M) ContractGpdWorks >──── (1) WorkTypes
+ContractGpds (1) ────< (M) ContractGpds  (self-FK ContractGpdId)
 ```
-- **Тип связи:** Один ко многим (1:M).
-- **Ограничение:** `FK_WorkTypes_WorkUnits`.
-- **Логика:** Одна единица работы (`WorkUnit`) может использоваться в **многих** видах работ (`WorkType`). Поле `WorkUnitId` может быть NULL.
+- **WorkUnits → WorkTypes:** один ко многим (1:M), ограничение `FK_WorkTypes_WorkUnits`. Одна единица работы (`WorkUnit`) может использоваться в **многих** видах работ (`WorkType`). Поле `WorkUnitId` может быть NULL.
+- **Performers → ContractGpds:** один ко многим (1:M), ограничение `FK_ContractGpds_Performers`, `ON DELETE CASCADE`. У одного исполнителя может быть **много** договоров ГПД (в данных до 115 на исполнителя) — поэтому выборка реализована с пагинацией.
+- **ContractGpds → ContractGpdWorks:** один ко многим (1:M), ограничение `FK_ContractGpdWorks_ContractGpds`; `ContractGpdWorks.WorkTypeId` ссылается на `WorkTypes.Id` (`FK_ContractGpdWorks_WorkTypes`).
+- **ContractGpds → ContractGpds (self-FK):** ограничение `FK_ContractGpds_ContractGpds`, поле `ContractGpdId` может быть NULL.
 
 ### Индексы
 - `PK_WorkUnits` (btree, Id)
 - `PK_WorkTypes` (btree, Id)
 - `PK_Performers` (btree, Id)
+- `PK_ContractGpds` (btree, Id)
+- `PK_ContractGpdWorks` (btree, Id)
 
 ---
 

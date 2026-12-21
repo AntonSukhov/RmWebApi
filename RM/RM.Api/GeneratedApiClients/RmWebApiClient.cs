@@ -59,6 +59,106 @@ namespace RM.Api.GeneratedApiClients
         partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
 
         /// <summary>
+        /// Предоставляет договоры ГПД указанного исполнителя договоров.
+        /// </summary>
+        /// <param name="performerId">ИД исполнителя договоров.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContractGpdResponse>> GetContractGpdsByPerformerAsync(System.Guid performerId, int? pageNumber, int? pageSize)
+        {
+            return GetContractGpdsByPerformerAsync(performerId, pageNumber, pageSize, System.Threading.CancellationToken.None);
+        }
+
+        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+        /// <summary>
+        /// Предоставляет договоры ГПД указанного исполнителя договоров.
+        /// </summary>
+        /// <param name="performerId">ИД исполнителя договоров.</param>
+        /// <returns>OK</returns>
+        /// <exception cref="ApiException">A server side error occurred.</exception>
+        public virtual async System.Threading.Tasks.Task<System.Collections.Generic.ICollection<ContractGpdResponse>> GetContractGpdsByPerformerAsync(System.Guid performerId, int? pageNumber, int? pageSize, System.Threading.CancellationToken cancellationToken)
+        {
+            if (performerId == null)
+                throw new System.ArgumentNullException("performerId");
+
+            var client_ = _httpClient;
+            var disposeClient_ = false;
+            try
+            {
+                using (var request_ = new System.Net.Http.HttpRequestMessage())
+                {
+                    request_.Method = new System.Net.Http.HttpMethod("GET");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
+
+                    var urlBuilder_ = new System.Text.StringBuilder();
+                
+                    // Operation Path: "api/contract-gpd/performer/{performerId}"
+                    urlBuilder_.Append("api/contract-gpd/performer/");
+                    urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(performerId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (pageNumber != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("PageNumber")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageNumber, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (pageSize != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("PageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
+
+                    PrepareRequest(client_, request_, urlBuilder_);
+
+                    var url_ = urlBuilder_.ToString();
+                    request_.RequestUri = new System.Uri(url_, System.UriKind.RelativeOrAbsolute);
+
+                    PrepareRequest(client_, request_, url_);
+
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var disposeResponse_ = true;
+                    try
+                    {
+                        var headers_ = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IEnumerable<string>>();
+                        foreach (var item_ in response_.Headers)
+                            headers_[item_.Key] = item_.Value;
+                        if (response_.Content != null && response_.Content.Headers != null)
+                        {
+                            foreach (var item_ in response_.Content.Headers)
+                                headers_[item_.Key] = item_.Value;
+                        }
+
+                        ProcessResponse(client_, response_);
+
+                        var status_ = (int)response_.StatusCode;
+                        if (status_ == 200)
+                        {
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Collections.Generic.ICollection<ContractGpdResponse>>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
+                        }
+                        else
+                        {
+                            var responseData_ = response_.Content == null ? null : await ReadAsStringAsync(response_.Content, cancellationToken).ConfigureAwait(false);
+                            throw new ApiException("The HTTP status code of the response was not expected (" + status_ + ").", status_, responseData_, headers_, null);
+                        }
+                    }
+                    finally
+                    {
+                        if (disposeResponse_)
+                            response_.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                if (disposeClient_)
+                    client_.Dispose();
+            }
+        }
+
+        /// <summary>
         /// Предоставляет всех испольнителей договоров.
         /// </summary>
         /// <returns>OK</returns>
@@ -1246,6 +1346,90 @@ namespace RM.Api.GeneratedApiClients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    internal partial class ContractGpdResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("number")]
+        public string? Number { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("signingDate")]
+        public System.DateTimeOffset SigningDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("holdingDate")]
+        public System.DateTimeOffset? HoldingDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("proxyDate")]
+        public System.DateTimeOffset ProxyDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("paymentSum")]
+        public double PaymentSum { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("performerId")]
+        public System.Guid PerformerId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("shopId")]
+        public int ShopId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("shopName")]
+        public string? ShopName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("confidant")]
+        public string? Confidant { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyId")]
+        public int CompanyId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyName")]
+        public string? CompanyName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyAddress")]
+        public string? CompanyAddress { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyInnAndKpp")]
+        public string? CompanyInnAndKpp { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyAccountNumber")]
+        public string? CompanyAccountNumber { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyAccountBank")]
+        public string? CompanyAccountBank { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyCorrespondentAccountNumber")]
+        public string? CompanyCorrespondentAccountNumber { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyBik")]
+        public string? CompanyBik { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("companyOgrn")]
+        public string? CompanyOgrn { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("contractGpdId")]
+        public System.Guid? ContractGpdId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("shopAddress")]
+        public string? ShopAddress { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("startDate")]
+        public System.DateTimeOffset StartDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("endDate")]
+        public System.DateTimeOffset EndDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("paymentDate")]
+        public System.DateTimeOffset? PaymentDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("place")]
+        public string? Place { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("originalReceived")]
+        public bool OriginalReceived { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     internal enum GenderEnum
     {
 
@@ -1256,26 +1440,11 @@ namespace RM.Api.GeneratedApiClients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    internal partial class PerformerResponse
+    internal partial class PerformerCreationRequest
     {
-
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public System.Guid Id { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("entityId")]
-        public System.Guid EntityId { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("createDate")]
-        public System.DateTimeOffset CreateDate { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("editDate")]
-        public System.DateTimeOffset? EditDate { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("creator")]
         public string? Creator { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("editor")]
-        public string? Editor { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("snils")]
         public string? Snils { get; set; } = default!;
@@ -1322,11 +1491,26 @@ namespace RM.Api.GeneratedApiClients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    internal partial class PerformerCreationRequest
+    internal partial class PerformerResponse
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public System.Guid Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("entityId")]
+        public System.Guid EntityId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("createDate")]
+        public System.DateTimeOffset CreateDate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("editDate")]
+        public System.DateTimeOffset? EditDate { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("creator")]
         public string? Creator { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("editor")]
+        public string? Editor { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("snils")]
         public string? Snils { get; set; } = default!;
