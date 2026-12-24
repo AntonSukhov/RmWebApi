@@ -531,7 +531,7 @@ document-фильтр.
 
 ### Публикация NuGet-пакетов
 
-Клиентская библиотека **RM.Api** (v2.6.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
+Клиентская библиотека **RM.Api** (v2.7.0) упаковывается как единый NuGet-пакет, не имеющий зависимостей от внутренних проектов решения. Все константы, ранее вынесенные в `RM.Common`, инкапсулированы внутри `RM.Api`.
 
 | Пакет | ID | Зависимости в nuspec |
 |-------|----|----------------------|
@@ -555,7 +555,8 @@ API пакета** — внешние потребители использую�
 
 Все четыре сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
 `GetAllAsync`, `GetByIdAsync`, `CreateAsync` (возвращает `Guid` созданного исполнителя,
-с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`.
+с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`
+(логическое удаление с параметром `editor`, с версии `RM.Api` 2.7.0).
 `IContractGpdService` поддерживает `GetAllAsync` (список всех договоров ГПД
 с пагинацией, с версии `RM.Api` 2.6.0) и `GetByPerformerIdAsync` (список договоров ГПД
 исполнителя с пагинацией, с версии `RM.Api` 2.5.0).
@@ -596,12 +597,12 @@ API пакета** — внешние потребители использую�
 - Поддерживается получение по ИД: `GET /api/work-unit/{workUnitId:int}` (`GetByIdAsync` во всех слоях: контроллер → BLL → репозиторий), с версии `RM.Api` 2.1.0 — и в клиентской библиотеке
 
 ### Performer (Исполнитель договора)
-- `Id` (Guid) — идентификатор
-- `EntityId` (Guid) — идентификатор истории
-- `CreateDate` (DateTimeOffset) — дата создания (хранится как `timestamptz` в PostgreSQL / `datetimeoffset` в MS SQL)
-- `EditDate` (DateTimeOffset?) — дата редактирования
+- `Id` (Guid) — идентификатор версии записи
+- `EntityId` (Guid) — идентификатор истории исполнителя (все версии одного человека связаны через `EntityId`)
+- `CreateDate` (DateTimeOffset) — дата создания версии (хранится как `timestamptz` в PostgreSQL / `datetimeoffset` в MS SQL)
+- `EditDate` (DateTimeOffset?) — дата закрытия версии: `null` — актуальная версия, заполнено — устаревшая (или логически удалённая)
 - `Creator` (string) — создатель
-- `Editor` (string?) — редактор
+- `Editor` (string?) — редактор (заполняется при закрытии версии: при обновлении или логическом удалении)
 - `Snils` (string) — СНИЛС
 - `Inn` (string?) — ИНН
 - `Surname` (string) — фамилия
@@ -623,6 +624,15 @@ API пакета** — внешние потребители использую�
 > `DateTimeOffset` в сгенерированном клиенте. Конвертация `DateOnly` ↔ `DateTime`
 > выполняется в AutoMapper-профилях `RM.WebApi/Mapping/Profiles`.
 > `DateOnly` недоступен в netstandard2.0, поэтому в `RM.Api` он не используется.
+
+> **Версионирование (SCD Type 2):** исполнители хранятся как история версий, связанных
+> через `EntityId`. Актуальная версия — та, у которой `EditDate IS NULL` (на историю
+> приходится ровно одна). При обновлении создаётся новая версия (новый `Id`, тот же
+> `EntityId`), а предыдущая закрывается (`EditDate` + `Editor`). Список
+> `GET /api/performer/all` отдаёт только актуальные версии. Обновление по ИД
+> неактуальной версии возвращает `409 Conflict`. `DELETE` — логический: проставляет
+> `EditDate`/`Editor` на текущей версии, физическая запись сохраняется, поэтому
+> договоры, ссылающиеся на любую версию исполнителя, остаются целыми.
 
 ### ContractGpd (Договор ГПД)
 - `Id` (Guid) — идентификатор
@@ -660,15 +670,18 @@ API пакета** — внешние потребители использую�
 - `GET /api/work-unit/{workUnitId:int}` — получить по ID (с версии 2.1.0)
 
 #### Performer (`api/performer`)
-- `GET /api/performer/all` — получить список (с пагинацией)
+- `GET /api/performer/all` — получить список актуальных версий (с пагинацией)
 - `GET /api/performer/{performerId:guid}` — получить по ID
 - `POST /api/performer` — создать; возвращает `Guid` созданного исполнителя
-- `PUT /api/performer` — обновить; ИД исполнителя передаётся в теле запроса
-- `DELETE /api/performer/{performerId:guid}` — удалить
+- `PUT /api/performer` — обновить; ИД исполнителя передаётся в теле запроса;
+  создаётся новая версия, неактуальная версия даёт `409 Conflict`
+- `DELETE /api/performer/{performerId:guid}?editor=...` — логически удалить
+  (проставляет `EditDate`/`Editor`); параметр `editor` — пользователь, выполнивший удаление
 
 > При создании BLL-сервис сам заполняет `Id` (новый `Guid`), `EntityId` (равен `Id`)
-> и `CreateDate` (`DateTimeOffset.UtcNow`). При обновлении сервис заполняет `EditDate`
-> (`DateTimeOffset.UtcNow`); `Creator`, `EntityId` и `CreateDate` неизменяемы.
+> и `CreateDate` (`DateTimeOffset.UtcNow`). При обновлении создаётся новая версия
+> (новый `Id`, тот же `EntityId`), а предыдущая закрывается (`EditDate` + `Editor`);
+> `Creator`, `EntityId` и `CreateDate` неизменяемы.
 > Входные данные проверяются `PerformerCreationModelValidator` /
 > `PerformerUpdationModelValidator` (см. раздел «Валидация»);
 > ошибки возвращаются как `422 Unprocessable Entity`.
@@ -796,6 +809,7 @@ ContractGpds (1) ────< (M) ContractGpds  (self-FK ContractGpdId)
 - `PK_Performers` (btree, Id)
 - `PK_ContractGpds` (btree, Id)
 - `PK_ContractGpdWorks` (btree, Id)
+- `IX_Performers_EntityId` (btree, EntityId) — ускоренный поиск версий исполнителя по истории (`EntityId`); создан через SQL в PostgreSQL и MS SQL
 
 ---
 

@@ -149,8 +149,8 @@ try
         Console.WriteLine($"Passport: {performer.PassportSeries} {performer.PassportNumber}");
     }
 
-    // Delete a performer by ID
-    await performerService.DeleteAsync(performerId);
+    // Logically delete a performer by ID (sets EditDate/Editor; the row is kept for history)
+    await performerService.DeleteAsync(performerId, "admin");
     Console.WriteLine($"Deleted performer with ID: {performerId}");
 
     // Create a performer (returns the ID of the created performer)
@@ -435,7 +435,7 @@ The main types provided by this library are:
     </tr>
     <tr>
       <td><code>DeleteAsync</code></td>
-      <td>Deletes a contract performer by ID</td>
+      <td>Logically deletes a contract performer by ID (sets <code>EditDate</code>/<code>Editor</code>; the row is kept for contract history)</td>
     </tr>
     <tr>
       <td rowspan="2"><code>ContractGpdService</code></td>
@@ -527,6 +527,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.7.0** | `netstandard2.0` | **Breaking change:** `IPerformerService.DeleteAsync` now takes a required `editor` parameter (`DeleteAsync(Guid, string, CancellationToken?)`) — the user who performed the logical delete (`DELETE /api/performer/{performerId}?editor=...`). Server-side deletion is now logical (sets `EditDate`/`Editor`), and performer updates use SCD Type 2 versioning (updating an outdated version returns **409 Conflict**). |
 | **2.6.0** | `netstandard2.0` | Added `IContractGpdService.GetAllAsync(PageOptionsRequest, CancellationToken?)` — gets all GPD contracts with pagination (`GET /api/contract-gpd/all`). No breaking changes. |
 | **2.5.0** | `netstandard2.0` | Added `IContractGpdService.GetByPerformerIdAsync(Guid, PageOptionsRequest, CancellationToken?)` — gets GPD contracts of a specific performer with pagination (`GET /api/contract-gpd/performer/{performerId}`). Added `ContractGpdResponse` DTO. `AddRmWebApi()` now also registers `IContractGpdService`. No breaking changes. |
 | **2.4.0** | `netstandard2.0` | Added `IPerformerService.UpdateAsync(PerformerUpdationRequest, CancellationToken?)` — updates a contract performer (`PUT /api/performer`, the performer's ID is part of the request body). Added `PerformerUpdationRequest` DTO. No breaking changes. |

@@ -152,7 +152,7 @@ classDiagram
         +GetByIdAsync(performerId)
         +CreateAsync(performer)
         +UpdateAsync(performer)
-        +DeleteAsync(performerId) int
+        +DeleteAsync(performerId, editor) int
     }
     class PerformerRepository {
         <<RM.DAL>>
@@ -161,7 +161,7 @@ classDiagram
         +GetByIdAsync(performerId)
         +CreateAsync(performer)
         +UpdateAsync(performer)
-        +DeleteAsync(performerId) int
+        +DeleteAsync(performerId, editor) int
     }
     class PerformerEntity {
         <<RM.DAL.Abstractions>>
@@ -187,7 +187,7 @@ classDiagram
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationModel) Guid
         +UpdateAsync(performerUpdationModel)
-        +DeleteAsync(performerId)
+        +DeleteAsync(performerId, editor)
     }
     class PerformerService {
         <<RM.BLL>>
@@ -197,7 +197,7 @@ classDiagram
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationModel) Guid
         +UpdateAsync(performerUpdationModel)
-        +DeleteAsync(performerId)
+        +DeleteAsync(performerId, editor)
     }
     class PerformerModel {
         <<RM.BLL.Abstractions>>
@@ -217,7 +217,7 @@ classDiagram
         +GetByIdAsync(performerId)
         +CreateAsync(performerCreationRequest) Guid
         +UpdateAsync(performerUpdationRequest)
-        +DeleteAsync(performerId)
+        +DeleteAsync(performerId, editor)
     }
     class PerformerResponse {
         <<RM.Api>>
@@ -435,9 +435,11 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 | `GET` | `/api/performer/{performerId:guid}` | Get a contract performer by ID |
 | `POST` | `/api/performer` | Create a contract performer; returns the new performer's `Guid` |
 | `PUT` | `/api/performer` | Update a contract performer (the performer's `Id` is part of the body) |
-| `DELETE` | `/api/performer/{performerId:guid}` | Delete a contract performer |
+| `DELETE` | `/api/performer/{performerId:guid}?editor=...` | Logically delete a contract performer (sets `EditDate` and `Editor`; the row is kept for contract history) |
 
 > 💡 The `POST` payload is validated by `PerformerCreationModelValidator`, and the `PUT` payload by `PerformerUpdationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
+
+> 💡 **Versioning (SCD Type 2):** performers are stored as a history of versions linked by `EntityId`. An update creates a new version (new `Id`, same `EntityId`) and marks the previous one as outdated (`EditDate` is set); only the current version (`EditDate` is `null`) is returned by `GET /api/performer/all`. Updating a performer by an outdated `Id` returns **409 Conflict**. `DELETE` is logical: it sets `EditDate`/`Editor` on the current version, so contracts referencing any version of the performer remain intact.
 
 ### ContractGpd — `api/contract-gpd`
 
