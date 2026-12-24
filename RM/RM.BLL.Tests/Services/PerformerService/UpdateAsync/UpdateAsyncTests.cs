@@ -145,6 +145,70 @@ public class UpdateAsyncTests : BaseTest<PerformerServiceFixture>
 
     /// <summary>
     /// Проверяет, что метод <see cref="IPerformerService.UpdateAsync"/> выбрасывает
+    /// <see cref="ConflictException"/>, если исполнитель договоров не является текущей версией
+    /// (уже был изменён, <c>EditDate</c> заполнен).
+    /// </summary>
+    [Fact]
+    public async Task FailsWhenPerformerNotCurrent()
+    {
+        // Arrange:
+        var model = new PerformerUpdationModel
+        {
+            Id = Guid.NewGuid(),
+            Editor = "Editor1",
+            Snils = "11223344595",
+            Surname = "Ivanov",
+            Name = "Ivan",
+            Patronymic = "Ivanovich",
+            PassportNumber = "123456",
+            PassportSeries = "1234",
+            PassportIssuePlace = "ОУФМС России",
+            PassportIssueDate = new DateOnly(2010, 5, 10),
+            PassportDepartmentCode = "123456",
+            PassportBirthPlace = "г. Москва",
+            PassportBirthDate = new DateOnly(1990, 3, 15),
+            PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
+        };
+
+        var outdatedPerformer = new PerformerEntity
+        {
+            Id = model.Id,
+            EntityId = model.Id,
+            CreateDate = DateTimeOffset.UtcNow.AddDays(-1),
+            EditDate = DateTimeOffset.UtcNow,
+            Creator = "Creator1",
+            Editor = "Editor0",
+            Snils = model.Snils,
+            Inn = model.Inn,
+            Surname = model.Surname,
+            Name = model.Name,
+            Patronymic = model.Patronymic,
+            Gender = (int)model.Gender,
+            PassportNumber = model.PassportNumber,
+            PassportSeries = model.PassportSeries,
+            PassportIssuePlace = model.PassportIssuePlace,
+            PassportIssueDate = model.PassportIssueDate,
+            PassportDepartmentCode = model.PassportDepartmentCode,
+            PassportBirthPlace = model.PassportBirthPlace,
+            PassportBirthDate = model.PassportBirthDate,
+            PassportRegistrationPlace = model.PassportRegistrationPlace
+        };
+
+        // Arrange: фикстура класса общая, поэтому очищаем историю вызовов предыдущих тестов.
+        _fixture.PerformerRepositoryMock.Reset();
+        _fixture.PerformerRepositoryMock.Setup(p => p.GetByIdAsync(It.IsAny<Guid>()))
+                                       .ReturnsAsync(outdatedPerformer);
+
+        // Act & Assert:
+        await Assert.ThrowsAsync<ConflictException>(
+            async () => await _fixture.PerformerService.UpdateAsync(model));
+
+        _fixture.PerformerRepositoryMock.Verify(
+            p => p.UpdateAsync(It.IsAny<PerformerEntity>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Проверяет, что метод <see cref="IPerformerService.UpdateAsync"/> выбрасывает
     /// <see cref="ArgumentNullException"/> при передаче <see langword="null"/>.
     /// </summary>
     [Fact]

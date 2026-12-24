@@ -34,8 +34,9 @@ namespace RM.DAL.Repositories
             PageOptionsModel? pageOptions = null)
         {
             return await _dbContext.Performers.AsNoTracking()
-                                              .OrderBy(p => p.Id)
-                                              .ToListAsync(pageOptions);
+                                                .Where(p=> !p.EditDate.HasValue)
+                                                .OrderBy(p => p.Id)
+                                                .ToListAsync(pageOptions);
         }
 
         /// <inheritdoc/>
@@ -54,34 +55,57 @@ namespace RM.DAL.Repositories
         /// <inheritdoc/>
         public async Task UpdateAsync(PerformerEntity performer)
         {
-            IEnumerable<string> updatedProperties =
-            [
-                nameof(PerformerEntity.EditDate),
-                nameof(PerformerEntity.Editor),
-                nameof(PerformerEntity.Snils),
-                nameof(PerformerEntity.Inn),
-                nameof(PerformerEntity.Surname),
-                nameof(PerformerEntity.Name),
-                nameof(PerformerEntity.Patronymic),
-                nameof(PerformerEntity.Gender),
-                nameof(PerformerEntity.PassportNumber),
-                nameof(PerformerEntity.PassportSeries),
-                nameof(PerformerEntity.PassportIssuePlace),
-                nameof(PerformerEntity.PassportIssueDate),
-                nameof(PerformerEntity.PassportDepartmentCode),
-                nameof(PerformerEntity.PassportBirthPlace),
-                nameof(PerformerEntity.PassportBirthDate),
-                nameof(PerformerEntity.PassportRegistrationPlace)
-            ];
+            // Находим актуальную версию исполнителя по Id.
+            // Обновление неактуальной версии (EditDate != null) запрещено.
+            var currentVersion = await _dbContext.Performers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == performer.Id && p.EditDate == null)
+                ?? throw new InvalidOperationException(
+                    $"Актуальная версия исполнителя по ИД '{performer.Id}' не найдена.");
 
-            await _dbContext.UpdateEntityIfChangedAsync(performer, updatedProperties);
+            // Создаём новую версию с новым Id, тем же EntityId
+            var newVersion = new PerformerEntity
+            {
+                Id = Guid.NewGuid(),
+                EntityId = currentVersion.EntityId,
+                CreateDate = DateTimeOffset.UtcNow,
+                Creator = currentVersion.Creator, // Creator остаётся прежним
+                EditDate = null,
+                Editor = null,
+                Snils = performer.Snils,
+                Inn = performer.Inn,
+                Surname = performer.Surname,
+                Name = performer.Name,
+                Patronymic = performer.Patronymic,
+                Gender = performer.Gender,
+                PassportNumber = performer.PassportNumber,
+                PassportSeries = performer.PassportSeries,
+                PassportIssuePlace = performer.PassportIssuePlace,
+                PassportIssueDate = performer.PassportIssueDate,
+                PassportDepartmentCode = performer.PassportDepartmentCode,
+                PassportBirthPlace = performer.PassportBirthPlace,
+                PassportBirthDate = performer.PassportBirthDate,
+                PassportRegistrationPlace = performer.PassportRegistrationPlace
+            };
+
+            // Помечаем старую версию как устаревшую
+            currentVersion.EditDate = DateTimeOffset.UtcNow;
+            currentVersion.Editor = performer.Editor;
+
+            // Добавляем новую версию и сохраняем обе изменения в одной транзакции
+            _dbContext.Performers.Add(newVersion);
+            _dbContext.Entry(currentVersion).State = EntityState.Modified;
+            await _dbContext.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
-        public async Task<int> DeleteAsync(Guid performerId)
+        public async Task<int> DeleteAsync(Guid performerId, string editor)
         {
-            return await _dbContext.Performers.Where(p => p.Id == performerId)
-                                              .ExecuteDeleteAsync();
+            return await _dbContext.Performers
+                                    .Where(p => p.Id == performerId)
+                                    .ExecuteUpdateAsync(s => s
+                                        .SetProperty(p => p.EditDate, DateTimeOffset.UtcNow)
+                                        .SetProperty(p => p.Editor, editor));
         }
 
         /// <inheritdoc/>

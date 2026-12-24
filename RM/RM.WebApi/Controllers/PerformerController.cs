@@ -110,14 +110,15 @@ public class PerformerController : ControllerBase
     }
 
     /// <summary>
-    /// Удаляет исполнителя договоров.
+    /// Логически удаляет исполнителя договоров.
     /// </summary>
     /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>
+    /// <param name="editor">Пользователь, выполнивший удаление.</param>
     /// <returns/>
     [HttpDelete("{performerId:guid}")]
     [SwaggerOperation(OperationId = "DeletePerformerAsync")]
-    public async Task DeleteAsync(Guid performerId)
+    public async Task DeleteAsync(Guid performerId, [FromQuery] string editor)
     {
-        await _performerService.DeleteAsync(performerId);
+        await _performerService.DeleteAsync(performerId, editor);
     }
 }

@@ -235,7 +235,7 @@
         "tags": [
           "Performers"
         ],
-        "summary": "Удаляет исполнителя договоров.",
+        "summary": "Логически удаляет исполнителя договоров.",
         "operationId": "DeletePerformerAsync",
         "parameters": [
           {
@@ -246,6 +246,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "editor",
+            "in": "query",
+            "description": "Пользователь, выполнивший удаление.",
+            "schema": {
+              "type": "string"
             }
           }
         ],

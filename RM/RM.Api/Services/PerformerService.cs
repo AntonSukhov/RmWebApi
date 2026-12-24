@@ -89,10 +89,10 @@ namespace RM.Api.Services
         }
 
         /// <inheritdoc/>
-        public async Task DeleteAsync(Guid performerId, CancellationToken? cancellationToken = null)
+        public async Task DeleteAsync(Guid performerId, string editor, CancellationToken? cancellationToken = null)
         {
             var cancellationTokenLocal = cancellationToken ?? CancellationToken.None;
-            await _rmWebApiClient.DeletePerformerAsync(performerId, cancellationTokenLocal);
+            await _rmWebApiClient.DeletePerformerAsync(performerId, editor, cancellationTokenLocal);
         }
     }
 }

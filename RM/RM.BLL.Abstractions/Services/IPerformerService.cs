@@ -40,9 +40,10 @@ namespace RM.BLL.Abstractions.Services
         Task UpdateAsync(PerformerUpdationModel performerUpdationModel);
 
         /// <summary>
-        /// Удаляет исполнителя договоров по ИД.
+        /// Логически удаляет исполнителя договоров по ИД.
         /// </summary>
         /// <param name="performerId">ИД исполнителя договоров.</param>
-        Task DeleteAsync(Guid performerId);
+        /// <param name="editor">Пользователь, выполнивший удаление.</param>
+        Task DeleteAsync(Guid performerId, string editor);
     }
 }

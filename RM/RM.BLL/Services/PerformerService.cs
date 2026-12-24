@@ -113,10 +113,14 @@ namespace RM.BLL.Services
 
             await _performerUpdationModelValidator.ValidateAndThrowAsync(performerUpdationModel);
 
-            if (await _performerRepository.GetByIdAsync(performerUpdationModel.Id) == null)
+            var existingPerformer = await _performerRepository.GetByIdAsync(performerUpdationModel.Id) 
+                ?? throw new DataNotFoundException(
+                        $"Исполнитель договоров по ИД '{performerUpdationModel.Id}' не существует.");
+
+            if (existingPerformer.EditDate != null)
             {
-                throw new DataNotFoundException(
-                    $"Исполнитель договоров по ИД '{performerUpdationModel.Id}' не существует.");
+                throw new ConflictException(
+                    $"Исполнитель договоров по ИД '{performerUpdationModel.Id}' был изменён и больше не является актуальным.");
             }
 
             var performer = _performerBllMappers.ToPerformerEntityForUpdate.Map(performerUpdationModel);
@@ -127,9 +131,9 @@ namespace RM.BLL.Services
         }
 
         /// <inheritdoc/>
-        public async Task DeleteAsync(Guid performerId)
+        public async Task DeleteAsync(Guid performerId, string editor)
         {
-            var deletedCount = await _performerRepository.DeleteAsync(performerId);
+            var deletedCount = await _performerRepository.DeleteAsync(performerId, editor);
 
             if (deletedCount == 0)
             {

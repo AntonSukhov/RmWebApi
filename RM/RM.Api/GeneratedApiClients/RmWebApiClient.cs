@@ -437,24 +437,26 @@ namespace RM.Api.GeneratedApiClients
         }
 
         /// <summary>
-        /// Удаляет исполнителя договоров.
+        /// Логически удаляет исполнителя договоров.
         /// </summary>
         /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>
+        /// <param name="editor">Пользователь, выполнивший удаление.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task DeletePerformerAsync(System.Guid performerId)
+        public virtual System.Threading.Tasks.Task DeletePerformerAsync(System.Guid performerId, string? editor)
         {
-            return DeletePerformerAsync(performerId, System.Threading.CancellationToken.None);
+            return DeletePerformerAsync(performerId, editor, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Удаляет исполнителя договоров.
+        /// Логически удаляет исполнителя договоров.
         /// </summary>
         /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>
+        /// <param name="editor">Пользователь, выполнивший удаление.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task DeletePerformerAsync(System.Guid performerId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task DeletePerformerAsync(System.Guid performerId, string? editor, System.Threading.CancellationToken cancellationToken)
         {
             if (performerId == null)
                 throw new System.ArgumentNullException("performerId");
@@ -472,6 +474,12 @@ namespace RM.Api.GeneratedApiClients
                     // Operation Path: "api/performer/{performerId}"
                     urlBuilder_.Append("api/performer/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(performerId, System.Globalization.CultureInfo.InvariantCulture)));
+                    urlBuilder_.Append('?');
+                    if (editor != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("editor")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(editor, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

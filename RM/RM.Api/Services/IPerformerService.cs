@@ -53,13 +53,15 @@ namespace RM.Api.Services
             CancellationToken? cancellationToken = null);
 
         /// <summary>
-        /// Удаляет исполнителя договоров.
+        /// Логически удаляет исполнителя договоров.
         /// </summary>
         /// <param name="performerId">ИД удаляемого исполнителя договоров.</param>
+        /// <param name="editor">Пользователь, выполнивший удаление.</param>
         /// <param name="cancellationToken">Токен отмены.</param>
         /// <returns>Задача, завершаемая после удаления.</returns>
         Task DeleteAsync(
-            Guid performerId, 
+            Guid performerId,
+            string editor,
             CancellationToken? cancellationToken = null);
     }
 }

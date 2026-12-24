@@ -33,11 +33,11 @@ public class DeleteAsyncTests: BaseTest<PerformerServiceFixture>
             StubSequenceConstants.First)];
         var stubOutputData = stubOutput.GetOutputData<int>();
 
-        _fixture.PerformerRepositoryMock.Setup(p => p.DeleteAsync(It.IsAny<Guid>()))
+        _fixture.PerformerRepositoryMock.Setup(p => p.DeleteAsync(It.IsAny<Guid>(), It.IsAny<string>()))
                                        .ReturnsAsync(stubOutputData);
 
         // Act & Assert: 
-        await _fixture.PerformerService.DeleteAsync(testCase.InputData);
+        await _fixture.PerformerService.DeleteAsync(testCase.InputData, "TEST_EDITOR");
     }
 
     /// <summary>
@@ -55,11 +55,11 @@ public class DeleteAsyncTests: BaseTest<PerformerServiceFixture>
             StubSequenceConstants.First)];
         var stubOutputData = stubOutput.GetOutputData<int>();
 
-        _fixture.PerformerRepositoryMock.Setup(p => p.DeleteAsync(It.IsAny<Guid>()))
+        _fixture.PerformerRepositoryMock.Setup(p => p.DeleteAsync(It.IsAny<Guid>(), It.IsAny<string>()))
                                        .ReturnsAsync(stubOutputData);
 
         // Act & Assert: 
         await Assert.ThrowsAsync<DataNotFoundException>(
-            async () => await _fixture.PerformerService.DeleteAsync(testCase.InputData));
+            async () => await _fixture.PerformerService.DeleteAsync(testCase.InputData, "TEST_EDITOR"));
     }
 }

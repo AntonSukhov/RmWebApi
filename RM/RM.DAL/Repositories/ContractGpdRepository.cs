@@ -44,8 +44,22 @@ public class ContractGpdRepository : DisposableBase, IContractGpdRepository
         Guid performerId,
         PageOptionsModel? pageOptions = null)
     {
+        var entityId = await _dbContext.Performers
+                                        .Where(p => p.Id == performerId)
+                                        .Select(p => p.EntityId)
+                                        .FirstOrDefaultAsync();
+
+        if (entityId == default)
+        {
+            return [];
+        }
+
+        var performerIds = _dbContext.Performers
+                                      .Where(p => p.EntityId == entityId)
+                                      .Select(p => p.Id);
+
         return await _dbContext.ContractGpds.AsNoTracking()
-                                            .Where(c => c.PerformerId == performerId)
+                                            .Where(c => performerIds.Contains(c.PerformerId))
                                             .OrderBy(c => c.Id)
                                             .ToListAsync(pageOptions);
     }
