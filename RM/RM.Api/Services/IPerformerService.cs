@@ -47,8 +47,8 @@ namespace RM.Api.Services
         /// </summary>
         /// <param name="performerUpdationRequest">Запрос на обновление исполнителя договоров.</param>
         /// <param name="cancellationToken">Токен отмены.</param>
-        /// <returns>Задача, завершаемая после обновления.</returns>
-        Task UpdateAsync(
+        /// <returns>ИД новой версии исполнителя договоров.</returns>
+        Task<Guid> UpdateAsync(
             PerformerUpdationRequest performerUpdationRequest,
             CancellationToken? cancellationToken = null);
 

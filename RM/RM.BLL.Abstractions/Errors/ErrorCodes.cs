@@ -31,6 +31,15 @@ public static class ErrorCodes
     public const string Conflict = "conflict";
 
     /// <summary>
+    /// Ошибка нарушения бизнес-правила.
+    /// </summary>
+    /// <remarks>
+    /// Возникает, когда запрос формально корректен, но выполнение операции
+    /// запрещено бизнес-правилом (например, обновление записи без изменения её данных).
+    /// </remarks>
+    public const string BusinessRule = "business_rule";
+
+    /// <summary>
     /// Ошибка конкурентного доступа.
     /// </summary>
     /// <remarks>

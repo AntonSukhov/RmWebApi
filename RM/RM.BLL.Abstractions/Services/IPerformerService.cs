@@ -36,8 +36,8 @@ namespace RM.BLL.Abstractions.Services
         /// Обновляет исполнителя договоров.
         /// </summary>
         /// <param name="performerUpdationModel">Модель обновления исполнителя договоров.</param>
-        /// <returns/>
-        Task UpdateAsync(PerformerUpdationModel performerUpdationModel);
+        /// <returns>Идентификатор новой версии исполнителя договоров.</returns>
+        Task<Guid> UpdateAsync(PerformerUpdationModel performerUpdationModel);
 
         /// <summary>
         /// Логически удаляет исполнителя договоров по ИД.

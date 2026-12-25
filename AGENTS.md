@@ -166,6 +166,14 @@ RM/
 
   Ошибки валидации возвращаются как `422 Unprocessable Entity` (`ValidationProblemDetails`).
 
+  **Бизнес-правила (не валидация полей).** Проверки, зависящие от состояния БД,
+  выполняются в сервисах (а не в FluentValidation-валидаторах) и бросают собственные
+  исключения: `ConflictException` → `409 Conflict` (например, обновление неактуальной
+  версии исполнителя), `BusinessRuleException` → `422 Unprocessable Entity` с
+  `ProblemDetails` и кодом `business_rule` (семантическая ошибка корректного запроса,
+  например обновление исполнителя без изменения данных — новая версия не создаётся).
+  Маппинг исключений в HTTP-статусы — `ErrorHandlingMiddleware.MapException`.
+
   **Важно про `FieldName`:** в `ValidationException.FieldName` попадает `PropertyName`
   из FluentValidation — это **имя C#-свойства** (`Snils`, `Surname`, `PassportNumber` и т.д.),
   а не значение из `WithName(...)`. `WithName(...)` подставляет русское название только
@@ -555,7 +563,8 @@ API пакета** — внешние потребители использую�
 
 Все четыре сервиса регистрируются методом `AddRmWebApi`. `IPerformerService` поддерживает
 `GetAllAsync`, `GetByIdAsync`, `CreateAsync` (возвращает `Guid` созданного исполнителя,
-с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0) и `DeleteAsync`
+с версии `RM.Api` 2.3.0), `UpdateAsync` (с версии `RM.Api` 2.4.0; с версии `RM.Api` 2.8.0
+возвращает `Guid` новой версии исполнителя) и `DeleteAsync`
 (логическое удаление с параметром `editor`, с версии `RM.Api` 2.7.0).
 `IContractGpdService` поддерживает `GetAllAsync` (список всех договоров ГПД
 с пагинацией, с версии `RM.Api` 2.6.0) и `GetByPerformerIdAsync` (список договоров ГПД
@@ -575,7 +584,7 @@ API пакета** — внешние потребители использую�
 - **Async/await** — все сервисные методы асинхронные
 - **Disposal pattern** — сервисы наследуются от `DisposableBase`, реализуют `IDisposable` и `IAsyncDisposable`
 - **Валидация** — FluentValidation валидаторы с методом `ValidateAndThrowAsync`
-- **Конфликты и исключения** — кастомные исключения (`ConflictException`, `DataNotFoundException`)
+- **Конфликты и исключения** — кастомные исключения (`ConflictException`, `DataNotFoundException`, `BusinessRuleException`)
 - **Swagger Annotations** — используются атрибуты для документирования API
 - **Слоистая DI-регистрация** — все сервисы регистрируются в `ServiceCollectionExtensions`
 - **Типы возврата коллекций** — контроллеры возвращают `IReadOnlyList<T>` с материализацией LINQ (`ToList()`) внутри action; BLL-сервисы и DAL-репозитории возвращают `IReadOnlyCollection<T>` (без индексации); `IEnumerable<T>` для возврата данных не используется
@@ -628,7 +637,11 @@ API пакета** — внешние потребители использую�
 > **Версионирование (SCD Type 2):** исполнители хранятся как история версий, связанных
 > через `EntityId`. Актуальная версия — та, у которой `EditDate IS NULL` (на историю
 > приходится ровно одна). При обновлении создаётся новая версия (новый `Id`, тот же
-> `EntityId`), а предыдущая закрывается (`EditDate` + `Editor`). Список
+> `EntityId`), а предыдущая закрывается (`EditDate` + `Editor`); `PUT` возвращает
+> `Guid` новой версии, чтобы вызывающая сторона могла привязывать новые договоры к
+> актуальной записи. В той же транзакции непринятые договоры (`HoldingDate IS NULL`)
+> старой версии переводятся на новую версию (`PerformerId = newVersion.Id`), а принятые
+> (`HoldingDate IS NOT NULL`) остаются привязаны к старой версии. Список
 > `GET /api/performer/all` отдаёт только актуальные версии. Обновление по ИД
 > неактуальной версии возвращает `409 Conflict`. `DELETE` — логический: проставляет
 > `EditDate`/`Editor` на текущей версии, физическая запись сохраняется, поэтому
@@ -674,14 +687,18 @@ API пакета** — внешние потребители использую�
 - `GET /api/performer/{performerId:guid}` — получить по ID
 - `POST /api/performer` — создать; возвращает `Guid` созданного исполнителя
 - `PUT /api/performer` — обновить; ИД исполнителя передаётся в теле запроса;
-  создаётся новая версия, неактуальная версия даёт `409 Conflict`
+  создаётся новая версия (метод возвращает `Guid` новой версии),
+  неактуальная версия даёт `409 Conflict`, отсутствие изменений данных — `422`
+  с кодом `business_rule` (`BusinessRuleException`, новая версия не создаётся)
 - `DELETE /api/performer/{performerId:guid}?editor=...` — логически удалить
   (проставляет `EditDate`/`Editor`); параметр `editor` — пользователь, выполнивший удаление
 
 > При создании BLL-сервис сам заполняет `Id` (новый `Guid`), `EntityId` (равен `Id`)
 > и `CreateDate` (`DateTimeOffset.UtcNow`). При обновлении создаётся новая версия
 > (новый `Id`, тот же `EntityId`), а предыдущая закрывается (`EditDate` + `Editor`);
-> `Creator`, `EntityId` и `CreateDate` неизменяемы.
+> `Creator`, `EntityId` и `CreateDate` неизменяемы. Если данные не изменились
+> (сравнение с сохранённой версией; `null` и пустая строка эквивалентны), новая
+> версия не создаётся и возвращается `422` (`BusinessRuleException`).
 > Входные данные проверяются `PerformerCreationModelValidator` /
 > `PerformerUpdationModelValidator` (см. раздел «Валидация»);
 > ошибки возвращаются как `422 Unprocessable Entity`.

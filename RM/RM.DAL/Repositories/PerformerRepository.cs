@@ -53,7 +53,7 @@ namespace RM.DAL.Repositories
         }
 
         /// <inheritdoc/>
-        public async Task UpdateAsync(PerformerEntity performer)
+        public async Task<Guid> UpdateAsync(PerformerEntity performer)
         {
             // Находим актуальную версию исполнителя по Id.
             // Обновление неактуальной версии (EditDate != null) запрещено.
@@ -92,10 +92,23 @@ namespace RM.DAL.Repositories
             currentVersion.EditDate = DateTimeOffset.UtcNow;
             currentVersion.Editor = performer.Editor;
 
-            // Добавляем новую версию и сохраняем обе изменения в одной транзакции
+            // Переводим непринятые договоры (HoldingDate == null) на новую версию исполнителя:
+            // принятые договоры (HoldingDate != null) остаются привязаны к старой версии.
+            var notHeldContractGpds = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions
+                .ToListAsync(_dbContext.ContractGpds
+                    .Where(c => c.PerformerId == currentVersion.Id && c.HoldingDate == null));
+
+            foreach (var contractGpd in notHeldContractGpds)
+            {
+                contractGpd.PerformerId = newVersion.Id;
+            }
+
+            // Добавляем новую версию и сохраняем все изменения в одной транзакции
             _dbContext.Performers.Add(newVersion);
             _dbContext.Entry(currentVersion).State = EntityState.Modified;
             await _dbContext.SaveChangesAsync();
+
+            return newVersion.Id;
         }
 
         /// <inheritdoc/>

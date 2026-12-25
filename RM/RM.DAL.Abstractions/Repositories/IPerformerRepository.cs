@@ -37,8 +37,8 @@ public interface IPerformerRepository: IDisposable, IAsyncDisposable
     /// Обновляет исполнителя договоров.
     /// </summary>
     /// <param name="performer">Исполнитель договоров.</param>
-    /// <returns/>
-    Task UpdateAsync(PerformerEntity performer);
+    /// <returns>ИД новой версии исполнителя договоров.</returns>
+    Task<Guid> UpdateAsync(PerformerEntity performer);
 
     /// <summary>
     /// Логически удаляет исполнителя договоров по ИД.

@@ -2,6 +2,7 @@ using Infrastructure.Testing.Common;
 using Infrastructure.Testing.TestCases;
 using Infrastructure.Testing.XUnit;
 using Moq;
+using RM.BLL.Abstractions.Enums;
 using RM.BLL.Abstractions.Models;
 using RM.BLL.Abstractions.Services;
 using RM.BLL.Exceptions;
@@ -23,7 +24,8 @@ public class UpdateAsyncTests : BaseTest<PerformerServiceFixture>
 
     /// <summary>
     /// Проверяет, что метод <see cref="IPerformerService.UpdateAsync"/> успешно обновляет исполнителя
-    /// договоров: передаёт в репозиторий сущность с новыми данными и заполненной датой редактирования.
+    /// договоров: передаёт в репозиторий сущность с новыми данными и заполненной датой редактирования,
+    /// а в качестве результата возвращает ИД новой версии исполнителя договоров.
     /// </summary>
     [Theory]
     [MemberData(nameof(UpdateAsyncTestCases.SuccessTestCases),
@@ -38,15 +40,18 @@ public class UpdateAsyncTests : BaseTest<PerformerServiceFixture>
 
         PerformerEntity? updatedPerformer = null;
 
+        // ИД новой версии, который репозиторий возвращает после сохранения.
+        var newVersionId = Guid.NewGuid();
+
         _fixture.PerformerRepositoryMock.Setup(p => p.GetByIdAsync(It.IsAny<Guid>()))
                                        .ReturnsAsync(getByIdAsyncStubOutputData);
 
         _fixture.PerformerRepositoryMock.Setup(p => p.UpdateAsync(It.IsAny<PerformerEntity>()))
                                        .Callback<PerformerEntity>(p => updatedPerformer = p)
-                                       .Returns(Task.CompletedTask);
+                                       .ReturnsAsync(newVersionId);
 
         // Act:
-        await _fixture.PerformerService.UpdateAsync(testCase.InputData);
+        var result = await _fixture.PerformerService.UpdateAsync(testCase.InputData);
 
         // Assert:
         Assert.NotNull(updatedPerformer);
@@ -67,6 +72,9 @@ public class UpdateAsyncTests : BaseTest<PerformerServiceFixture>
         Assert.Equal(testCase.InputData.PassportBirthPlace, updatedPerformer.PassportBirthPlace);
         Assert.Equal(testCase.InputData.PassportBirthDate, updatedPerformer.PassportBirthDate);
         Assert.Equal(testCase.InputData.PassportRegistrationPlace, updatedPerformer.PassportRegistrationPlace);
+
+        // Возвращается ИД новой версии, полученный от репозитория.
+        Assert.Equal(newVersionId, result);
     }
 
     /// <summary>
@@ -201,6 +209,69 @@ public class UpdateAsyncTests : BaseTest<PerformerServiceFixture>
 
         // Act & Assert:
         await Assert.ThrowsAsync<ConflictException>(
+            async () => await _fixture.PerformerService.UpdateAsync(model));
+
+        _fixture.PerformerRepositoryMock.Verify(
+            p => p.UpdateAsync(It.IsAny<PerformerEntity>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Проверяет, что метод <see cref="IPerformerService.UpdateAsync"/> выбрасывает
+    /// <see cref="BusinessRuleException"/>, если данные исполнителя договоров не изменились:
+    /// новая версия не создаётся и репозиторий не вызывается.
+    /// </summary>
+    [Fact]
+    public async Task FailsWhenDataNotChanged()
+    {
+        // Arrange:
+        var model = new PerformerUpdationModel
+        {
+            Id = Guid.NewGuid(),
+            Editor = "Editor1",
+            Snils = "11223344595",
+            Surname = "Ivanova",
+            Name = "Polina",
+            Patronymic = "Mihaylovna",
+            Gender = GenderEnum.Female,
+            PassportNumber = "123456",
+            PassportSeries = "1234",
+            PassportIssuePlace = "ОУФМС России",
+            PassportIssueDate = new DateOnly(2010, 5, 10),
+            PassportDepartmentCode = "123456",
+            PassportBirthPlace = "г. Москва",
+            PassportBirthDate = new DateOnly(1990, 3, 15),
+            PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
+        };
+
+        // Сохранённая версия полностью совпадает с входной моделью.
+        var existingPerformer = new PerformerEntity
+        {
+            Id = model.Id,
+            EntityId = model.Id,
+            CreateDate = DateTimeOffset.UtcNow.AddDays(-1),
+            Creator = "Creator1",
+            Snils = model.Snils,
+            Surname = model.Surname,
+            Name = model.Name,
+            Patronymic = model.Patronymic,
+            Gender = (int)model.Gender,
+            PassportNumber = model.PassportNumber,
+            PassportSeries = model.PassportSeries,
+            PassportIssuePlace = model.PassportIssuePlace,
+            PassportIssueDate = model.PassportIssueDate,
+            PassportDepartmentCode = model.PassportDepartmentCode,
+            PassportBirthPlace = model.PassportBirthPlace,
+            PassportBirthDate = model.PassportBirthDate,
+            PassportRegistrationPlace = model.PassportRegistrationPlace
+        };
+
+        // Arrange: фикстура класса общая, поэтому очищаем историю вызовов предыдущих тестов.
+        _fixture.PerformerRepositoryMock.Reset();
+        _fixture.PerformerRepositoryMock.Setup(p => p.GetByIdAsync(It.IsAny<Guid>()))
+                                       .ReturnsAsync(existingPerformer);
+
+        // Act & Assert:
+        await Assert.ThrowsAsync<BusinessRuleException>(
             async () => await _fixture.PerformerService.UpdateAsync(model));
 
         _fixture.PerformerRepositoryMock.Verify(

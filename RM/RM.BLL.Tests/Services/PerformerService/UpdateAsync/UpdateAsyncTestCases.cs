@@ -189,6 +189,10 @@ public static class UpdateAsyncTestCases
     /// <summary>
     /// Создаёт сущность исполнителя договоров, возвращаемую методом <c>GetByIdAsync</c>.
     /// </summary>
+    /// <remarks>
+    /// Сохранённая версия намеренно отличается от входной модели (фамилия) —
+    /// иначе обновление считается изменением данных и не отклоняется бизнес-правилом.
+    /// </remarks>
     /// <param name="model">Модель обновления исполнителя договоров.</param>
     /// <returns>Сущность исполнителя договоров.</returns>
     private static PerformerEntity CreateExistingPerformerEntity(PerformerUpdationModel model) =>
@@ -201,7 +205,7 @@ public static class UpdateAsyncTestCases
             Editor = model.Editor,
             Snils = model.Snils,
             Inn = model.Inn,
-            Surname = model.Surname,
+            Surname = "Petrova",
             Name = model.Name,
             Patronymic = model.Patronymic,
             Gender = (int)model.Gender,

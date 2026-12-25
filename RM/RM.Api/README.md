@@ -175,8 +175,10 @@ try
 
     Console.WriteLine($"Created performer with ID: {createdPerformerId}");
 
-    // Update a performer (the performer's ID is part of the request body)
-    await performerService.UpdateAsync(new PerformerUpdationRequest
+    // Update a performer (the performer's ID is part of the request body).
+    // The update creates a new version of the performer (new Id, same EntityId),
+    // so the method returns the Id of the new version.
+    var updatedPerformerId = await performerService.UpdateAsync(new PerformerUpdationRequest
     {
         Id = createdPerformerId,
         Editor = "admin",
@@ -196,7 +198,7 @@ try
         PassportRegistrationPlace = "г. Москва, ул. Ленина, д. 1"
     });
 
-    Console.WriteLine($"Updated performer with ID: {createdPerformerId}");
+    Console.WriteLine($"Updated performer with new version ID: {updatedPerformerId}");
 
     // Create work type
     var workTypeId = await workTypeService.CreateAsync(new WorkTypeCreationRequest
@@ -431,7 +433,7 @@ The main types provided by this library are:
     </tr>
     <tr>
       <td><code>UpdateAsync</code></td>
-      <td>Updates a contract performer (the performer's ID is part of the request)</td>
+      <td>Updates a contract performer (the performer's ID is part of the request); returns the ID (<code>Guid</code>) of the new performer version</td>
     </tr>
     <tr>
       <td><code>DeleteAsync</code></td>
@@ -527,6 +529,7 @@ RM.Api/
 
 | Version | Target framework | Notes |
 |---------|------------------|-------|
+| **2.8.0** | `netstandard2.0` | **Breaking change:** `IPerformerService.UpdateAsync` now returns `Task<Guid>` instead of `Task` — the ID of the new performer version created by the update (`PUT /api/performer`). Since updates use SCD Type 2 versioning (a new version gets a new `Id`), callers need the new ID to link new contracts to the current version. |
 | **2.7.0** | `netstandard2.0` | **Breaking change:** `IPerformerService.DeleteAsync` now takes a required `editor` parameter (`DeleteAsync(Guid, string, CancellationToken?)`) — the user who performed the logical delete (`DELETE /api/performer/{performerId}?editor=...`). Server-side deletion is now logical (sets `EditDate`/`Editor`), and performer updates use SCD Type 2 versioning (updating an outdated version returns **409 Conflict**). |
 | **2.6.0** | `netstandard2.0` | Added `IContractGpdService.GetAllAsync(PageOptionsRequest, CancellationToken?)` — gets all GPD contracts with pagination (`GET /api/contract-gpd/all`). No breaking changes. |
 | **2.5.0** | `netstandard2.0` | Added `IContractGpdService.GetByPerformerIdAsync(Guid, PageOptionsRequest, CancellationToken?)` — gets GPD contracts of a specific performer with pagination (`GET /api/contract-gpd/performer/{performerId}`). Added `ContractGpdResponse` DTO. `AddRmWebApi()` now also registers `IContractGpdService`. No breaking changes. |
@@ -539,7 +542,7 @@ RM.Api/
 | **2.0.0** | `netstandard2.0` | Retargeted from `net9.0` to .NET Standard 2.0 — usable from **.NET Framework 4.6.1+** (incl. 4.8). Added explicit `System.Text.Json` dependency (required by the generated client on .NET Standard). Public API (service interfaces, DTOs, `AddRmWebApi`) is unchanged. |
 | 1.0.0 | `net9.0` | First packaged release. |
 
-> 💡 `PerformerService.CreateAsync` and `UpdateAsync` throw `ApiException` on a failed request; server-side validation errors surface as **HTTP 422** with a `ValidationProblemDetails` body (the generated client does not deserialize it into a typed exception).
+> 💡 `PerformerService.CreateAsync` and `UpdateAsync` throw `ApiException` on a failed request; server-side validation errors and business-rule rejections (e.g. a `PUT` with unchanged performer data) surface as **HTTP 422** (the generated client does not deserialize the `ProblemDetails`/`ValidationProblemDetails` body into a typed exception). An outdated performer version returns **409 Conflict**.
 
 ---
 

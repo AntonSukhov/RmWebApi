@@ -75,7 +75,7 @@ namespace RM.Api.Services
         }
 
         /// <inheritdoc/>
-        public async Task UpdateAsync(
+        public async Task<Guid> UpdateAsync(
             PerformerUpdationRequest performerUpdationRequest,
             CancellationToken? cancellationToken = null)
         {
@@ -85,7 +85,7 @@ namespace RM.Api.Services
             var cancellationTokenLocal = cancellationToken ?? CancellationToken.None;
             var request = performerUpdationRequest.ToPerformerUpdationRequest();
 
-            await _rmWebApiClient.UpdatePerformerAsync(request, cancellationTokenLocal);
+            return await _rmWebApiClient.UpdatePerformerAsync(request, cancellationTokenLocal);
         }
 
         /// <inheritdoc/>

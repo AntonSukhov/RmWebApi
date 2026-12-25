@@ -624,7 +624,7 @@ namespace RM.Api.GeneratedApiClients
         /// <param name="body">Запрос на обновление исполнителя договоров.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task UpdatePerformerAsync(PerformerUpdationRequest? body)
+        public virtual System.Threading.Tasks.Task<System.Guid> UpdatePerformerAsync(PerformerUpdationRequest? body)
         {
             return UpdatePerformerAsync(body, System.Threading.CancellationToken.None);
         }
@@ -636,7 +636,7 @@ namespace RM.Api.GeneratedApiClients
         /// <param name="body">Запрос на обновление исполнителя договоров.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task UpdatePerformerAsync(PerformerUpdationRequest? body, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<System.Guid> UpdatePerformerAsync(PerformerUpdationRequest? body, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -649,6 +649,7 @@ namespace RM.Api.GeneratedApiClients
                     content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
                     request_.Content = content_;
                     request_.Method = new System.Net.Http.HttpMethod("PUT");
+                    request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
@@ -680,7 +681,12 @@ namespace RM.Api.GeneratedApiClients
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            return;
+                            var objectResponse_ = await ReadObjectResponseAsync<System.Guid>(response_, headers_, cancellationToken).ConfigureAwait(false);
+                            if (objectResponse_.Object == null)
+                            {
+                                throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
+                            }
+                            return objectResponse_.Object;
                         }
                         else
                         {

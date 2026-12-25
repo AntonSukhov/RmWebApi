@@ -99,14 +99,16 @@ public class PerformerController : ControllerBase
     /// Обновляет исполнителя договоров.
     /// </summary>
     /// <param name="performerUpdationRequest">Запрос на обновление исполнителя договоров.</param>
-    /// <returns/>
+    /// <returns>ИД новой версии исполнителя договоров.</returns>
     [HttpPut]
     [SwaggerOperation(OperationId = "UpdatePerformerAsync")]
-    public async Task UpdateAsync(PerformerUpdationRequest performerUpdationRequest)
+    public async Task<Guid> UpdateAsync(PerformerUpdationRequest performerUpdationRequest)
     {
         var performerUpdationModel = _performerApiMappers.ToPerformerUpdationModel.Map(performerUpdationRequest);
 
-        await _performerService.UpdateAsync(performerUpdationModel);
+        var result = await _performerService.UpdateAsync(performerUpdationModel);
+
+        return result;
     }
 
     /// <summary>

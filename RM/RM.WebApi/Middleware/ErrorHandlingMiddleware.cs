@@ -24,6 +24,7 @@ namespace RM.WebApi.Middleware;
 /// <item><description><see cref="ValidationException"/> и <see cref="ValidationAggregationException"/> — <c>422 Unprocessable Entity</c>;</description></item>
 /// <item><description><see cref="DataNotFoundException"/> — <c>404 Not Found</c>;</description></item>
 /// <item><description><see cref="ConflictException"/> и <see cref="DbUpdateConcurrencyException"/> — <c>409 Conflict</c>;</description></item>
+/// <item><description><see cref="BusinessRuleException"/> — <c>422 Unprocessable Content</c>;</description></item>
 /// <item><description>остальные <see cref="IApiException"/> — <c>400 Bad Request</c>;</description></item>
 /// <item><description>непредвиденные исключения — <c>500 Internal Server Error</c> с обобщённым сообщением.</description></item>
 /// </list>
@@ -97,6 +98,7 @@ public class ErrorHandlingMiddleware : MiddlewareBase
             ValidationException ve => MapValidationException(ve, context),
             DataNotFoundException dnfe => MapDataNotFoundException(dnfe, context),
             ConflictException ce => MapConflictException(ce, context),
+            BusinessRuleException bre => MapBusinessRuleException(bre, context),
             DbUpdateConcurrencyException => MapConcurrencyException(context),
             _ when exception is IApiException api => MapApiException(exception, api, context),
             _ => MapDefaultException(context)
@@ -161,6 +163,27 @@ public class ErrorHandlingMiddleware : MiddlewareBase
         DataNotFoundException ex, HttpContext context)
     {
         var statusCode = (int)HttpStatusCode.NotFound;
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = ex.Message,
+            Instance = context.Request.Path
+        };
+        problem.Extensions[Code] = ex.Code;
+
+        return (statusCode, problem);
+    }
+
+    /// <summary>
+    /// Формирует ответ при нарушении бизнес-правила.
+    /// </summary>
+    /// <param name="ex">Исключение нарушения бизнес-правила.</param>
+    /// <param name="context">Контекст HTTP-запроса.</param>
+    /// <returns>Кортеж с HTTP-статусом <c>422 Unprocessable Content</c> и описанием ошибки.</returns>
+    private static (int StatusCode, ProblemDetails ProblemDetails) MapBusinessRuleException(
+        BusinessRuleException ex, HttpContext context)
+    {
+        var statusCode = (int)HttpStatusCode.UnprocessableEntity;
         var problem = new ProblemDetails
         {
             Status = statusCode,

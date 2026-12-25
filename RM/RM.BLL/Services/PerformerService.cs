@@ -8,6 +8,7 @@ using RM.BLL.Abstractions.Services;
 using RM.BLL.Abstractions.Validators;
 using RM.BLL.Exceptions;
 using RM.BLL.Mapping.MapperSets;
+using RM.DAL.Abstractions.Entities;
 using RM.DAL.Abstractions.Repositories;
 
 namespace RM.BLL.Services
@@ -107,7 +108,7 @@ namespace RM.BLL.Services
         }
 
         /// <inheritdoc/>
-        public async Task UpdateAsync(PerformerUpdationModel performerUpdationModel)
+        public async Task<Guid> UpdateAsync(PerformerUpdationModel performerUpdationModel)
         {
             ArgumentNullException.ThrowIfNull(performerUpdationModel);
 
@@ -123,11 +124,17 @@ namespace RM.BLL.Services
                     $"Исполнитель договоров по ИД '{performerUpdationModel.Id}' был изменён и больше не является актуальным.");
             }
 
+            if (!HasChanges(performerUpdationModel, existingPerformer))
+            {
+                throw new BusinessRuleException(
+                    $"Данные исполнителя договоров по ИД '{performerUpdationModel.Id}' не изменились.");
+            }
+
             var performer = _performerBllMappers.ToPerformerEntityForUpdate.Map(performerUpdationModel);
 
             performer.EditDate = DateTimeOffset.UtcNow;
 
-            await _performerRepository.UpdateAsync(performer);
+            return await _performerRepository.UpdateAsync(performer);
         }
 
         /// <inheritdoc/>
@@ -140,6 +147,40 @@ namespace RM.BLL.Services
                 throw new DataNotFoundException($"Исполнитель договоров по ИД '{performerId}' не существует.");
             }
         }
+
+        /// <summary>
+        /// Проверяет, изменились ли данные исполнителя договоров относительно сохранённой версии.
+        /// </summary>
+        /// <param name="model">Модель обновления исполнителя договоров.</param>
+        /// <param name="existingPerformer">Сохранённая версия исполнителя договоров.</param>
+        /// <returns><see langword="true"/>, если хотя бы одно поле отличается.</returns>
+        private static bool HasChanges(PerformerUpdationModel model, PerformerEntity existingPerformer) =>
+            !AreEqual(model.Snils, existingPerformer.Snils) ||
+            !AreEqual(model.Inn, existingPerformer.Inn) ||
+            !AreEqual(model.Surname, existingPerformer.Surname) ||
+            !AreEqual(model.Name, existingPerformer.Name) ||
+            !AreEqual(model.Patronymic, existingPerformer.Patronymic) ||
+            (int)model.Gender != existingPerformer.Gender ||
+            !AreEqual(model.PassportNumber, existingPerformer.PassportNumber) ||
+            !AreEqual(model.PassportSeries, existingPerformer.PassportSeries) ||
+            !AreEqual(model.PassportIssuePlace, existingPerformer.PassportIssuePlace) ||
+            !AreEqual(model.PassportDepartmentCode, existingPerformer.PassportDepartmentCode) ||
+            model.PassportIssueDate != existingPerformer.PassportIssueDate ||
+            !AreEqual(model.PassportBirthPlace, existingPerformer.PassportBirthPlace) ||
+            model.PassportBirthDate != existingPerformer.PassportBirthDate ||
+            !AreEqual(model.PassportRegistrationPlace, existingPerformer.PassportRegistrationPlace);
+
+        /// <summary>
+        /// Сравнивает строковые значения, считая <see langword="null"/> и пустую строку эквивалентными.
+        /// </summary>
+        /// <param name="left">Первое значение.</param>
+        /// <param name="right">Второе значение.</param>
+        /// <returns><see langword="true"/>, если значения эквивалентны.</returns>
+        private static bool AreEqual(string? left, string? right) =>
+            string.Equals(
+                string.IsNullOrWhiteSpace(left) ? null : left,
+                string.IsNullOrWhiteSpace(right) ? null : right,
+                StringComparison.Ordinal);
 
         /// <inheritdoc/>
         protected override void DisposeManagedResources()

@@ -75,7 +75,7 @@ flowchart TB
 
 | Project | Layer | Purpose |
 |---|---|---|
-| `RM.WebApi` | Presentation | Controllers, Startup, DI registrations, Swagger, error-handling middleware (BLL exceptions → HTTP status codes: 400/404/409/500) |
+| `RM.WebApi` | Presentation | Controllers, Startup, DI registrations, Swagger, error-handling middleware (BLL exceptions → HTTP status codes: 400/404/409/422/500) |
 | `RM.Api` | Presentation (client) | Request/Response DTOs, generated NSwag client |
 | `RM.BLL` | Business Logic | Services (`WorkType`, `WorkUnit`, `Performer`, `ContractGpd`), FluentValidation validators, AutoMapper profiles |
 | `RM.BLL.Abstractions` | Business Logic | Service interfaces, models (`PerformerModel`, `ContractGpdModel`, `PageOptionsModel`), validator interfaces |
@@ -434,12 +434,12 @@ All endpoints are implemented end-to-end through the layers (`Controller` → `B
 | `GET` | `/api/performer/all` | Get all contract performers (paginated) |
 | `GET` | `/api/performer/{performerId:guid}` | Get a contract performer by ID |
 | `POST` | `/api/performer` | Create a contract performer; returns the new performer's `Guid` |
-| `PUT` | `/api/performer` | Update a contract performer (the performer's `Id` is part of the body) |
+| `PUT` | `/api/performer` | Update a contract performer (the performer's `Id` is part of the body); returns the `Guid` of the new performer version |
 | `DELETE` | `/api/performer/{performerId:guid}?editor=...` | Logically delete a contract performer (sets `EditDate` and `Editor`; the row is kept for contract history) |
 
-> 💡 The `POST` payload is validated by `PerformerCreationModelValidator`, and the `PUT` payload by `PerformerUpdationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors.
+> 💡 The `POST` payload is validated by `PerformerCreationModelValidator`, and the `PUT` payload by `PerformerUpdationModelValidator` (required fields, SNILS/INN/passport lengths matching the `Performers` schema, `Gender` enum membership, dates not in the future). Invalid input returns **422 Unprocessable Entity** with a `ValidationProblemDetails` body listing per-field errors. A semantically no-op update (all fields equal to the stored version, `null` and empty string treated as equal) is rejected with **422 Unprocessable Entity** and error code `business_rule` (no new version is created).
 
-> 💡 **Versioning (SCD Type 2):** performers are stored as a history of versions linked by `EntityId`. An update creates a new version (new `Id`, same `EntityId`) and marks the previous one as outdated (`EditDate` is set); only the current version (`EditDate` is `null`) is returned by `GET /api/performer/all`. Updating a performer by an outdated `Id` returns **409 Conflict**. `DELETE` is logical: it sets `EditDate`/`Editor` on the current version, so contracts referencing any version of the performer remain intact.
+> 💡 **Versioning (SCD Type 2):** performers are stored as a history of versions linked by `EntityId`. An update creates a new version (new `Id`, same `EntityId`) and marks the previous one as outdated (`EditDate` is set); only the current version (`EditDate` is `null`) is returned by `GET /api/performer/all`. Updating a performer by an outdated `Id` returns **409 Conflict**. `PUT` returns the `Guid` of the new version, so callers can link new contracts to the current version while old contracts keep referencing the outdated one. In the same transaction, not-yet-accepted contracts (`HoldingDate IS NULL`) of the old version are re-linked to the new version (`PerformerId = newVersion.Id`), while accepted contracts (`HoldingDate IS NOT NULL`) stay bound to the old version. `DELETE` is logical: it sets `EditDate`/`Editor` on the current version, so contracts referencing any version of the performer remain intact.
 
 ### ContractGpd — `api/contract-gpd`
 
